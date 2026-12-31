@@ -58,13 +58,13 @@ android {
 }
 
 dependencies {
-    implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.okhttp)
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.browser)
-    implementation(libs.google.material)
-    implementation(libs.onnxruntime.android)
-    implementation(libs.stream.webrtc.android)
-    testImplementation(libs.junit)
-    testImplementation(libs.org.json)
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+    implementation("com.squareup.okhttp3:okhttp:5.5.1")
+    implementation("androidx.core:core-ktx:1.20.0")
+    implementation("androidx.browser:browser:1.10.0")
+    implementation("com.google.android.material:material:1.14.0")
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
+    implementation("io.getstream:stream-webrtc-android:1.3.10")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }

@@ -43,7 +43,15 @@ jobs:
       - name: Run unit tests and assemble APK
         run: |
           chmod +x gradlew
-          ./gradlew testDebugUnitTest assembleRelease --stacktrace
+          set +e
+          ./gradlew testDebugUnitTest assembleRelease --no-daemon > gradle.log 2>&1
+          RC=$?
+          cat gradle.log
+          if [ $RC -ne 0 ]; then
+            ERR=$(grep -E "e: |ERROR:|FAILURE:|What went wrong:|Could not|Execution failed" gradle.log | head -n 20 | tr '\n' ' ')
+            echo "::error::Gradle failed ($RC): ${ERR:0:1200}"
+            exit $RC
+          fi
 
       - name: Prepare APK and SHA-256 checksum
         run: |
