@@ -52,7 +52,9 @@ class Prefs(context: Context) {
     var geminiFlashModel: String get() = str("gemini_flash_model", "gemini-3.8-flash"); set(v) = put("gemini_flash_model", v)
     var geminiTtsModel: String get() = str("gemini_tts_model", "gemini-3.8-flash-tts"); set(v) = put("gemini_tts_model", v)
     var geminiVoice: String get() = str("gemini_voice", "Kore"); set(v) = put("gemini_voice", v)
-    /** Gemini Live: true = no speech after a phone action (speak only for a question). */
+    /** Live call mode: "assistant" | "translate_ar_en" | "translate_ar_de". */
+    var callMode: String get() = str("call_mode", "assistant"); set(v) = put("call_mode", v)
+    /** Live mode: true = no speech after a phone action (speak only for a question). */
     var quietAfterActions: Boolean get() = bool("quiet_after_actions", true); set(v) = put("quiet_after_actions", v)
     /** Microphone for Live mode: "mic" (default — clean full-gain wideband mic, muted while model speaks) | "comm" (VoIP AEC). */
     var liveMicSource: String get() = str("live_mic_source", "mic"); set(v) = put("live_mic_source", v)

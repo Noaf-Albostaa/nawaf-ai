@@ -39,6 +39,7 @@ class CallActivity : Activity() {
     private lateinit var pulseOrb: View
     private lateinit var muteBtn: Button
     private lateinit var speakerBtn: Button
+    private lateinit var modeBar: LinearLayout
 
     private val tick = object : Runnable {
         override fun run() {
@@ -131,6 +132,14 @@ class CallActivity : Activity() {
         // Spacer
         root.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
 
+        // Live translation mode selector (#5: Arabic <-> EN / DE)
+        modeBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        renderModeBar()
+        root.addView(modeBar, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
+
         // Controls row (Mute + Speaker)
         val controls = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -180,6 +189,43 @@ class CallActivity : Activity() {
         }
         root.addView(endBtn, LinearLayout.LayoutParams(-1, -2))
         return root
+    }
+
+    private fun renderModeBar() {
+        modeBar.removeAllViews()
+        val current = Prefs(this).callMode
+        val modes = listOf(
+            "assistant" to "مساعد",
+            "translate_ar_en" to "عربي ↔ EN",
+            "translate_ar_de" to "عربي ↔ DE",
+        )
+        modes.forEachIndexed { idx, (id, label) ->
+            val active = current == id
+            val btn = Button(this).apply {
+                text = label
+                textSize = 13f
+                isAllCaps = false
+                setTextColor(if (active) Color.WHITE else DivePalette.INK)
+                typeface = NawafType.heading(this@CallActivity, extraBold = active)
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(999f).toFloat()
+                    setColor(if (active) DivePalette.INK else DivePalette.SOFT_PINK)
+                }
+                setPadding(dp(10f), dp(10f), dp(10f), dp(10f))
+                setOnClickListener {
+                    Prefs(this@CallActivity).callMode = id
+                    renderModeBar()
+                    stateText.text = when (id) {
+                        "translate_ar_en" -> "وضع الترجمة الحية: عربي ↔ إنجليزي"
+                        "translate_ar_de" -> "وضع الترجمة الحية: عربي ↔ ألماني"
+                        else -> "وضع المساعد الصوتي المباشر"
+                    }
+                }
+            }
+            modeBar.addView(btn, LinearLayout.LayoutParams(0, -2, 1f).apply {
+                if (idx > 0) marginStart = dp(6f)
+            })
+        }
     }
 
     private fun roundControl(label: String, onClick: () -> Unit) = Button(this).apply {

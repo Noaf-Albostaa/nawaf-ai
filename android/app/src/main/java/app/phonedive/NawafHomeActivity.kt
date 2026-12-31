@@ -178,7 +178,7 @@ class NawafHomeActivity : Activity() {
         root.addView(text("جرّب بنقرة وحدة", 22f, ink, bold = true, heading = true).apply {
             setPadding(0, dp(22f), 0, dp(10f))
         })
-        val chips = (profile.suggestions() + listOf("شغّل الفلاش", "مؤقت خمس دقايق", "كبّر الصوت")).distinct().take(6)
+        val chips = (listOf("ملخص الصباح", "ذاكرتي") + profile.suggestions() + listOf("شغّل الفلاش", "مؤقت خمس دقايق")).distinct().take(6)
         var row: LinearLayout? = null
         chips.forEachIndexed { i, label ->
             if (i % 2 == 0) {
@@ -256,8 +256,62 @@ class NawafHomeActivity : Activity() {
         if (requestCode == 41 && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) startVoice()
     }
 
-    /** الأوامر المجانية أولاً وفوراً، والباقي بيروح لمحرك الذكاء. */
+    /** الأوامر المجانية أولاً وفوراً (ذاكرة + ملخص الصباح + حامي الاحتيال + أتمتة + أوفلاين)، والباقي لمحرك الذكاء. */
     private fun runCommand(cmd: String) {
+        val norm = LongTermMemory.normalizeArabic(cmd)
+        val ltm = LongTermMemory(LongTermMemory.storeFile(filesDir))
+
+        // Feature #2: 30s Arabic Morning Briefing
+        if (norm.contains("ملخص الصباح") || norm.contains("شو فاتني") || norm.contains("بريفينج")) {
+            val brief = PhoneBrain.morningBriefing()
+            status.text = brief
+            Toast.makeText(this, brief, Toast.LENGTH_LONG).show()
+            return
+        }
+
+        // Feature #3: Long-Term Local Memory (save & search)
+        if (norm == "ذاكرتي" || norm.startsWith("شو حفظت") || norm.startsWith("ابحث بالذاكره")) {
+            val q = norm.removePrefix("ذاكرتي").removePrefix("شو حفظت عن").removePrefix("شو حفظت").removePrefix("ابحث بالذاكره").trim()
+            val hits = ltm.search(q, limit = 5)
+            val msg = if (hits.isEmpty()) "الذاكرة فاضية حالياً — شارك أي نص أو اكتب: تذكّر …"
+            else hits.joinToString("\n• ", prefix = "من ذاكرتك:\n• ") { it.text.take(90) }
+            status.text = msg
+            return
+        }
+        if (norm.startsWith("تذكر ") || norm.startsWith("احفظ ")) {
+            val body = cmd.substringAfter(' ').trim()
+            if (body.isNotEmpty()) {
+                ltm.save(body, source = "voice")
+                val msg = "حفظتها بذاكرتك: $body"
+                status.text = msg
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                return
+            }
+        }
+
+        // Feature #4: Voice Automation Rules
+        AutomationRules.parse(cmd)?.let { rule ->
+            val store = AutomationRules.RuleStore(java.io.File(filesDir, "rules.json"))
+            val updated = store.loadAll() + rule
+            store.saveAll(updated)
+            val note = if (rule.requireConfirm) {
+                "تم حفظ القاعدة (مع تأكيدك قبل أي إرسال): ${rule.rawArabic}"
+            } else {
+                "تم تفعيل القاعدة بالخلفية: ${rule.rawArabic}"
+            }
+            status.text = note
+            Toast.makeText(this, note, Toast.LENGTH_LONG).show()
+            return
+        }
+
+        // Feature #6: Scam Guard quick check
+        if (norm.contains("احتيال") || norm.contains("مشبوهه") || norm.contains("http://") || norm.contains("https://")) {
+            val verdict = ScamGuard.formatArabicVerdict(ScamGuard.analyze(cmd))
+            status.text = verdict
+            Toast.makeText(this, verdict, Toast.LENGTH_LONG).show()
+            if (!norm.startsWith("افتح ")) return
+        }
+
         NawafOffline.run(this, cmd)?.let { answer ->
             NawafProfileStore.setLastTask(this, cmd)
             status.text = answer

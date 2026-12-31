@@ -76,7 +76,15 @@ object LivePrompt {
         quietAfterActions: Boolean,
         languageMode: String,
         yoloMode: Boolean = false,
-    ): String = ModelPrompts.systemPrompt(profile, languageMode, quietAfterActions, yoloMode)
+        callMode: String = "assistant",
+    ): String {
+        val base = ModelPrompts.systemPrompt(profile, languageMode, quietAfterActions, yoloMode)
+        return when (callMode) {
+            "translate_ar_en" -> base + "\n\nLIVE INTERPRETER MODE (Arabic <-> English): Detect whether the speaker spoke Arabic or English. Respond ONLY with the natural spoken translation into the other language. No commentary, no filler, preserve numbers and tone."
+            "translate_ar_de" -> base + "\n\nLIVE INTERPRETER MODE (Arabic <-> German): Detect whether the speaker spoke Arabic or German. Respond ONLY with the natural spoken translation into the other language. No commentary, no filler, preserve numbers and tone."
+            else -> base
+        }
+    }
 
     const val READ_SCREEN_DESC = ModelPrompts.READ_SCREEN_DESC
     const val LIST_APPS_DESC = ModelPrompts.LIST_APPS_DESC

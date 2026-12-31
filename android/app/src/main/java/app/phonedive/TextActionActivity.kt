@@ -86,22 +86,51 @@ class TextActionActivity : Activity() {
             }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10f); bottomMargin = dp(14f) })
 
+        val scam = ScamGuard.analyze(content)
+        val badgeColor = when (scam.level) {
+            ScamGuard.Level.SAFE -> DivePalette.INK
+            ScamGuard.Level.SUSPICIOUS -> 0xFFB45309.toInt()
+            ScamGuard.Level.HIGH_RISK -> DivePalette.MANASA_RED
+        }
+        card.addView(TextView(this).apply {
+            text = ScamGuard.formatArabicVerdict(scam)
+            textSize = 13f
+            setTextColor(badgeColor)
+            typeface = NawafType.heading(this@TextActionActivity, extraBold = scam.level != ScamGuard.Level.SAFE)
+            setPadding(dp(10f), dp(8f), dp(10f), dp(8f))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(10f).toFloat()
+                setColor(DivePalette.SOFT_PINK)
+            }
+        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
+
         val row1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         row1.addView(actionBtn("لخّص", primary = true) {
             dispatchPrompt(content, "summarize"); finish()
         }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6f) })
-        row1.addView(actionBtn("ترجم للعربية", primary = false) {
-            dispatchPrompt(content, "translate"); finish()
+        row1.addView(actionBtn("احفظ بالذاكرة", primary = false) {
+            LongTermMemory(LongTermMemory.storeFile(filesDir)).save(content, source = "share")
+            Toast.makeText(this@TextActionActivity, "تم الحفظ في ذاكرة noaf.ai", Toast.LENGTH_SHORT).show()
+            finish()
         }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(6f) })
         card.addView(row1, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8f) })
 
         val row2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        row2.addView(actionBtn("اشرح ببساطة", primary = false) {
+        row2.addView(actionBtn("ترجم للعربية", primary = false) {
+            dispatchPrompt(content, "translate"); finish()
+        }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6f) })
+        row2.addView(actionBtn("فحص احتيال AI", primary = false) {
+            dispatchPrompt(content, "scam_check"); finish()
+        }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(6f) })
+        card.addView(row2, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8f) })
+
+        val row3 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        row3.addView(actionBtn("اشرح ببساطة", primary = false) {
             dispatchPrompt(content, "explain"); finish()
         }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6f) })
-        row2.addView(actionBtn("إلغاء", primary = false) { finish() },
+        row3.addView(actionBtn("إلغاء", primary = false) { finish() },
             LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(6f) })
-        card.addView(row2)
+        card.addView(row3)
 
         val wrapper = LinearLayout(this).apply {
             gravity = Gravity.CENTER
@@ -140,6 +169,7 @@ class TextActionActivity : Activity() {
                 val prompt = when (mode) {
                     "summarize" -> "لخّص هذا المحتوى بإيجاز ووضوح بالعربية:\n$text"
                     "translate" -> "ترجم هذا المحتوى إلى العربية الطبيعية:\n$text"
+                    "scam_check" -> "افحص هذه الرسالة أو الرابط وأخبرني باختصار هل هي احتيال أم آمنة ولماذا:\n$text"
                     else -> {
                         val promptLang = when (prefs.languageMode) {
                             "ar" -> Strings.LANG_AR

@@ -57,7 +57,31 @@ class PhoneDiveNotificationService : NotificationListenerService() {
         val app = runCatching {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
         }.getOrDefault(pkg)
-        PhoneBrain.add(NotifItem(sbn.key, pkg, app, title.take(80), body.take(260), sbn.postTime))
+        val item = NotifItem(sbn.key, pkg, app, title.take(80), body.take(260), sbn.postTime)
+        PhoneBrain.add(item)
+
+        // Evaluate local Voice Automation Rules (safe LOG_NOTE only; outbound always requires confirmation).
+        runCatching {
+            val rulesFile = java.io.File(filesDir, "rules.json")
+            if (rulesFile.exists()) {
+                val store = AutomationRules.RuleStore(rulesFile)
+                val rules = store.loadAll().toMutableList()
+                var changed = false
+                val now = System.currentTimeMillis()
+                for (i in rules.indices) {
+                    val r = rules[i]
+                    if (AutomationRules.matchesNotification(r, pkg, packageName, item.title, item.text, now)) {
+                        if (r.actionType == AutomationRules.ActionType.LOG_NOTE) {
+                            LongTermMemory(LongTermMemory.storeFile(filesDir))
+                                .save("${item.app}: ${item.title} — ${item.text}", source = "rule:${r.keyword}", tags = listOf(r.keyword.orEmpty()))
+                        }
+                        rules[i] = r.copy(lastTriggeredAt = now)
+                        changed = true
+                    }
+                }
+                if (changed) store.saveAll(rules)
+            }
+        }
     }
 }
 
@@ -78,6 +102,21 @@ object PhoneBrain {
     }
 
     @Synchronized fun recent(limit: Int = 10): List<NotifItem> = items.take(limit)
+
+    @Synchronized fun recentAlertEntries(limit: Int = 100): List<ProactiveDigest.AlertEntry> =
+        items.take(limit).map { n ->
+            ProactiveDigest.AlertEntry(
+                key = n.key,
+                app = n.app,
+                title = n.title,
+                text = n.text,
+                kind = ProactiveDigest.classify(n.pkg, n.title, n.text),
+                postedAtMs = n.postedAt,
+            )
+        }
+
+    fun morningBriefing(nowMs: Long = System.currentTimeMillis()): String =
+        ProactiveDigest.buildMorningBriefing(recentAlertEntries(), nowMs)
 
     fun isEnabled(context: Context): Boolean {
         val flat = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners") ?: return false
