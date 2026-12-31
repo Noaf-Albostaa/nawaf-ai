@@ -1003,6 +1003,20 @@ class Agent(private val svc: AgentService) {
             !Prompt.drawing(task.text) && !Prompt.visual(task.text)) { obs.image = null; obs.somAnnotated = false }
         if (obs == null) obs = look(task, n)
         task.lookNext = false
+        val routing = CostOptimizer.route(
+            CostOptimizer.RoutingInput(
+                hasLocalMatch = false,
+                visibleElementCount = obs.elements.size,
+                labeledElementCount = obs.labelled,
+                isVisualApp = Prompt.isVisualApp(obs.pkg, obs.app),
+                consecutiveFailures = task.stuck,
+                userRequestedVision = Prompt.drawing(task.text) || Prompt.visual(task.text),
+            ),
+        )
+        if (!routing.sendScreenshot && prefs.screenshots == "auto" && obs.image != null) {
+            obs.image = null
+            obs.somAnnotated = false
+        }
         if (obs.app.isNotBlank()) task.lastApp = obs.app
         val appNote = svc.memory.noteFor(obs.pkg, obs.app)
         val useThinking = AdaptiveThinking.shouldThink(
@@ -1013,7 +1027,7 @@ class Agent(private val svc: AgentService) {
             lastLog = task.log.lastOrNull(),
         )
         val tLook = SystemClock.uptimeMillis()
-        log("turn $n: looked in ${tLook - t0} ms (${obs.elements.size} elems, img=${obs.image != null}, som=${obs.somAnnotated}, thinking=$useThinking)")
+        log("turn $n: looked in ${tLook - t0} ms (${obs.elements.size} elems, tier=${routing.tier}/${routing.reason}, img=${obs.image != null}, som=${obs.somAnnotated}, thinking=$useThinking)")
 
         val lines = Channel<String>(Channel.UNLIMITED)
         var tFirstText = 0L
