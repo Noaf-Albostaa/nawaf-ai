@@ -17,8 +17,8 @@ android {
         applicationId = "com.manasadigital.nawafai"
         minSdk = 30
         targetSdk = 36
-        versionCode = 106
-        versionName = "1.5.0"
+        versionCode = 107
+        versionName = "1.5.1"
         // Modern 64-bit Android phones only — cuts duplicated 32-bit WebRTC + ONNX Runtime binaries.
         ndk { abiFilters += listOf("arm64-v8a") }
         buildConfigField("String", "SEED_GEMINI_KEY", "\"${localStr("phonedive.gemini.key")}\"")

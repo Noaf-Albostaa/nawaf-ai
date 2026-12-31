@@ -256,52 +256,15 @@ class AgentDialogueActivity : Activity() {
         val ownerName = NawafProfileStore.load(this).name.ifBlank { "المستخدم" }
 
         dialogueJob = scope.launch {
-            if (!transport.isConfigured) {
-                // Honest notice: remote relay not configured yet — do NOT fake a remote friend reply.
-                val errSession = session.copy(
-                    status = AgentDialogueProtocol.Status.NEEDS_HUMAN,
-                    openItems = "لم يتم ضبط مفاتيح Supabase المجانية في تبويب «الربط»، لذا لم تُرسل الرسالة لجهاز ${friend.displayName}.",
-                    updatedAtMs = System.currentTimeMillis(),
-                )
-                activeSession = errSession
-                historyStore.upsert(errSession)
-                render()
-                return@launch
-            }
+            val useNtfy = !transport.isConfigured
+            val ntfyTopic = NtfyDialogueTransport.topicForSession(session.id, prefs.dialogueInviteCode, friend.inviteCode)
 
-            when (val created = transport.createRoom(session, prefs.dialogueInviteCode, friend.inviteCode)) {
-                is AgentDialogueTransport.Result.Err -> {
-                    val errSession = session.copy(
-                        status = AgentDialogueProtocol.Status.UNABLE,
-                        openItems = created.message,
-                        updatedAtMs = System.currentTimeMillis(),
-                    )
-                    activeSession = errSession
-                    historyStore.upsert(errSession)
-                    render()
-                    return@launch
-                }
-                is AgentDialogueTransport.Result.Ok -> {
-                    val firstText = AgentDialogueProtocol.ensureAiDisclosure(
-                        "أود التنسيق بخصوص: $goal. هل وقت صديقك مناسب؟",
-                        ownerName = ownerName,
-                        language = "ar",
-                    )
-                    val firstMsg = AgentDialogueProtocol.DialogueMessage(
-                        sessionId = session.id,
-                        senderId = prefs.dialogueInviteCode,
-                        senderLabel = "مساعد $ownerName",
-                        isMine = true,
-                        goal = goal,
-                        text = firstText,
-                        round = 1,
-                        status = AgentDialogueProtocol.Status.ACTIVE,
-                    )
-                    val sendRes = transport.sendMessage(firstMsg)
-                    if (sendRes is AgentDialogueTransport.Result.Err) {
+            if (!useNtfy) {
+                when (val created = transport.createRoom(session, prefs.dialogueInviteCode, friend.inviteCode)) {
+                    is AgentDialogueTransport.Result.Err -> {
                         val errSession = session.copy(
                             status = AgentDialogueProtocol.Status.UNABLE,
-                            openItems = sendRes.message,
+                            openItems = created.message,
                             updatedAtMs = System.currentTimeMillis(),
                         )
                         activeSession = errSession
@@ -309,42 +272,80 @@ class AgentDialogueActivity : Activity() {
                         render()
                         return@launch
                     }
-                    var current = session.copy(
-                        status = AgentDialogueProtocol.Status.ACTIVE,
-                        messages = listOf(firstMsg),
+                    is AgentDialogueTransport.Result.Ok -> Unit
+                }
+            }
+
+            val firstText = AgentDialogueProtocol.ensureAiDisclosure(
+                "أود التنسيق بخصوص: $goal. هل وقت صديقك مناسب؟",
+                ownerName = ownerName,
+                language = "ar",
+            )
+            val firstMsg = AgentDialogueProtocol.DialogueMessage(
+                sessionId = session.id,
+                senderId = prefs.dialogueInviteCode,
+                senderLabel = "مساعد $ownerName",
+                isMine = true,
+                goal = goal,
+                text = firstText,
+                round = 1,
+                status = AgentDialogueProtocol.Status.ACTIVE,
+            )
+            val sendRes = if (useNtfy) {
+                NtfyDialogueTransport.sendMessage(ntfyTopic, firstMsg)
+            } else {
+                transport.sendMessage(firstMsg)
+            }
+            if (sendRes is AgentDialogueTransport.Result.Err) {
+                val errSession = session.copy(
+                    status = AgentDialogueProtocol.Status.UNABLE,
+                    openItems = sendRes.message,
+                    updatedAtMs = System.currentTimeMillis(),
+                )
+                activeSession = errSession
+                historyStore.upsert(errSession)
+                render()
+                return@launch
+            }
+            var current = session.copy(
+                status = AgentDialogueProtocol.Status.ACTIVE,
+                messages = listOf(firstMsg),
+                openItems = if (useNtfy) "قناة مجانية جاهزة (ntfy.sh): $ntfyTopic — شارك هذا المعرّف مع صديقك ليرد وكيله." else null,
+                updatedAtMs = System.currentTimeMillis(),
+            )
+            activeSession = current
+            historyStore.upsert(current)
+            speakMessage(firstText, isMine = true)
+            render()
+
+            // Poll for peer agent messages up to maxRounds
+            var seenCount = 1
+            repeat(20) {
+                delay(3000L)
+                val s = activeSession ?: return@launch
+                if (s.status.isTerminal) return@launch
+                val fetched = if (useNtfy) {
+                    NtfyDialogueTransport.fetchMessages(ntfyTopic)
+                } else {
+                    transport.fetchMessages(s.id)
+                }
+                if (fetched is AgentDialogueTransport.Result.Ok && fetched.value.size > seenCount) {
+                    val newMsgs = fetched.value.drop(seenCount).map {
+                        it.copy(isMine = it.senderId == prefs.dialogueInviteCode)
+                    }
+                    seenCount = fetched.value.size
+                    newMsgs.forEach { speakMessage(it.displayText("ar"), isMine = it.isMine) }
+                    val lastStatus = newMsgs.last().status
+                    val nextState = AgentDialogueProtocol.nextStatus(newMsgs.last().round, s.maxRounds, lastStatus)
+                    current = s.copy(
+                        status = nextState,
+                        messages = s.messages + newMsgs,
+                        agreedSummary = if (nextState == AgentDialogueProtocol.Status.AGREED) newMsgs.last().text else s.agreedSummary,
                         updatedAtMs = System.currentTimeMillis(),
                     )
                     activeSession = current
                     historyStore.upsert(current)
-                    speakMessage(firstText, isMine = true)
                     render()
-
-                    // Poll for peer agent messages up to maxRounds
-                    var seenCount = 1
-                    repeat(20) {
-                        delay(3000L)
-                        val s = activeSession ?: return@launch
-                        if (s.status.isTerminal) return@launch
-                        val fetched = transport.fetchMessages(s.id)
-                        if (fetched is AgentDialogueTransport.Result.Ok && fetched.value.size > seenCount) {
-                            val newMsgs = fetched.value.drop(seenCount).map {
-                                it.copy(isMine = it.senderId == prefs.dialogueInviteCode)
-                            }
-                            seenCount = fetched.value.size
-                            newMsgs.forEach { speakMessage(it.displayText("ar"), isMine = it.isMine) }
-                            val lastStatus = newMsgs.last().status
-                            val nextState = AgentDialogueProtocol.nextStatus(newMsgs.last().round, s.maxRounds, lastStatus)
-                            current = s.copy(
-                                status = nextState,
-                                messages = s.messages + newMsgs,
-                                agreedSummary = if (nextState == AgentDialogueProtocol.Status.AGREED) newMsgs.last().text else s.agreedSummary,
-                                updatedAtMs = System.currentTimeMillis(),
-                            )
-                            activeSession = current
-                            historyStore.upsert(current)
-                            render()
-                        }
-                    }
                 }
             }
         }
