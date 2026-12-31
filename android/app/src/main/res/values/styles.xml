@@ -1,5 +1,5 @@
 <resources>
-    <style name="Theme.PhoneDive" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Theme.NawafAI" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">#E31E24</item>
         <item name="colorOnPrimary">#FFFFFF</item>
         <item name="colorSecondary">#111111</item>
@@ -14,7 +14,7 @@
         <item name="android:windowLightNavigationBar">true</item>
     </style>
 
-    <style name="Theme.PhoneDive.Dialog" parent="Theme.Material3.Light.Dialog">
+    <style name="Theme.NawafAI.Dialog" parent="Theme.Material3.Light.Dialog">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowNoTitle">true</item>
