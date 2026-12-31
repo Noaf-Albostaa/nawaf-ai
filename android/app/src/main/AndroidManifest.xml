@@ -50,6 +50,10 @@
         <activity android:name=".SpeedCheckActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize"/>
 
+        <!-- noaf.ai: «حوار وكيل لوكيل» (Agent-to-Agent Dialogue) -->
+        <activity android:name=".AgentDialogueActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize"/>
+
         <!-- نواف إي آي: شاشة المكالمة الصوتية المباشرة («اتصل بالمساعد») -->
         <activity android:name=".CallActivity" android:exported="false"
             android:showWhenLocked="true"

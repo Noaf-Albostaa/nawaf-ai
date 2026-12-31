@@ -202,11 +202,12 @@ class NawafHomeActivity : Activity() {
 
         // روابط سريعة.
         val links = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        links.addView(chip("حوار وكيل") {
+            startActivity(Intent(this, AgentDialogueActivity::class.java))
+        }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6f) })
         links.addView(chip("عدّل ملفي") {
             startActivity(Intent(this, OnboardingActivity::class.java))
         }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6f) })
-        links.addView(chip("شارك إنجازي") { NawafShare.shareLastTask(this) },
-            LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6f) })
         links.addView(chip("الإعدادات") {
             startActivity(Intent(this, MainActivity::class.java))
         }, LinearLayout.LayoutParams(0, -2, 1f))
