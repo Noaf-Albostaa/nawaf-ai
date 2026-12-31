@@ -28,7 +28,7 @@ class Prefs(context: Context) {
     private fun put(name: String, value: Long) = sp.edit().putLong(name, value).apply()
 
     // ---- Active AI Provider ----
-    // "skydive" | "gemini_live" | "openai_realtime" | "openrouter" | "chatgpt" | "deepseek" | "gemini_flash" | "gemini_account" | "claude"
+    // "skydive" | "gemini_live" | "openai_realtime" | "openrouter" | "chatgpt" | "deepseek" | "gemini_flash" | "claude"
     var provider: String
         get() = sp.getString("provider", null) ?: if (!geminiKey.isNullOrBlank()) "gemini_live" else "deepseek"
         set(v) = put("provider", v)
@@ -50,7 +50,6 @@ class Prefs(context: Context) {
         set(v) = put("openai_realtime_model", v)
     var openaiVoice: String get() = str("openai_voice", "alloy"); set(v) = put("openai_voice", v)
     var geminiFlashModel: String get() = str("gemini_flash_model", "gemini-3.8-flash"); set(v) = put("gemini_flash_model", v)
-    var geminiAccountModel: String get() = str("gemini_account_model", GeminiAccountAuth.DEFAULT_MODEL); set(v) = put("gemini_account_model", v)
     var geminiTtsModel: String get() = str("gemini_tts_model", "gemini-3.8-flash-tts"); set(v) = put("gemini_tts_model", v)
     var geminiVoice: String get() = str("gemini_voice", "Kore"); set(v) = put("gemini_voice", v)
     /** Gemini Live: true = no speech after a phone action (speak only for a question). */
@@ -197,18 +196,10 @@ class Prefs(context: Context) {
     var skydiveExpiresAt: Long get() = long("sd_exp", 0L); set(v) = put("sd_exp", v)
     val skydiveSignedIn: Boolean get() = !skydiveAccessToken.isNullOrBlank()
 
-    // ---- Gemini (Google account OAuth 2.0 PKCE) Metadata ----
-    var geminiAccountClientId: String? get() = sp.getString("ga_client", null); set(v) = setOrRemove("ga_client", v)
-    var geminiAccountEmail: String? get() = sp.getString("ga_email", null); set(v) = setOrRemove("ga_email", v)
-    var geminiAccountProjectId: String? get() = sp.getString("ga_project", null); set(v) = setOrRemove("ga_project", v)
-    var geminiAccountExpiresAt: Long get() = long("ga_exp", 0L); set(v) = put("ga_exp", v)
-    val geminiAccountSignedIn: Boolean get() = !geminiAccountAccessToken.isNullOrBlank() && !geminiAccountClientId.isNullOrBlank()
-
     val hasActiveCredentials: Boolean
         get() = when (provider) {
             "skydive" -> skydiveSignedIn
             "gemini_live", "gemini_flash" -> !geminiKey.isNullOrBlank()
-            "gemini_account" -> geminiAccountSignedIn
             "openai_realtime" -> !openaiKey.isNullOrBlank()
             "openrouter" -> !openrouterKey.isNullOrBlank()
             "chatgpt" -> chatGptSignedIn
@@ -220,7 +211,6 @@ class Prefs(context: Context) {
     fun hasCredentialsFor(providerId: String): Boolean = when (providerId) {
         "skydive" -> skydiveSignedIn
         "gemini_live", "gemini_flash" -> !geminiKey.isNullOrBlank()
-        "gemini_account" -> geminiAccountSignedIn
         "openai_realtime" -> !openaiKey.isNullOrBlank()
         "openrouter" -> !openrouterKey.isNullOrBlank()
         "chatgpt" -> chatGptSignedIn
@@ -242,8 +232,6 @@ class Prefs(context: Context) {
     var chatGptRefreshToken: String? get() = getSecret("cg_rt"); set(v) = setSecret("cg_rt", v)
     var skydiveAccessToken: String? get() = getSecret("sd_at"); set(v) = setSecret("sd_at", v)
     var skydiveRefreshToken: String? get() = getSecret("sd_rt"); set(v) = setSecret("sd_rt", v)
-    var geminiAccountAccessToken: String? get() = getSecret("ga_at"); set(v) = setSecret("ga_at", v)
-    var geminiAccountRefreshToken: String? get() = getSecret("ga_rt"); set(v) = setSecret("ga_rt", v)
 
     fun clearChatGptTokens() {
         chatGptAccessToken = null
@@ -256,14 +244,6 @@ class Prefs(context: Context) {
         skydiveRefreshToken = null
         skydiveAccountId = null
         skydiveExpiresAt = 0L
-    }
-
-    fun clearGeminiAccountTokens() {
-        geminiAccountAccessToken = null
-        geminiAccountRefreshToken = null
-        geminiAccountEmail = null
-        geminiAccountProjectId = null
-        geminiAccountExpiresAt = 0L
     }
 
     private fun setOrRemove(name: String, v: String?) {

@@ -13,7 +13,6 @@ object Assistants {
         Provider("openai_realtime", "OpenAI Realtime", "Realtime", R.drawable.ic_ai_openai, live = true),
         Provider("chatgpt", "ChatGPT", "ChatGPT", R.drawable.ic_ai_openai),
         Provider("gemini_flash", "Gemini Flash", "Gemini", R.drawable.ic_ai_gemini),
-        Provider("gemini_account", "Gemini (Google account)", "Gemini Account", R.drawable.ic_ai_gemini),
         Provider("deepseek", "DeepSeek", "DeepSeek", R.drawable.ic_ai_deepseek),
         Provider("openrouter", "OpenRouter", "OpenRouter", R.drawable.ic_ai_openrouter),
         Provider("claude", "Claude", "Claude", R.drawable.ic_ai_claude),
@@ -29,7 +28,6 @@ object Assistants {
         "chatgpt" -> prefs.chatGptModel
         "deepseek" -> prefs.deepseekModel
         "gemini_flash" -> prefs.geminiFlashModel
-        "gemini_account" -> prefs.geminiAccountModel
         "claude" -> prefs.claudeModel
         else -> ""
     }
@@ -63,7 +61,6 @@ object Assistants {
             "gemini_live" -> listOf("gemini-4-live", "gemini-live-1")
             "openai_realtime" -> listOf("gpt-realtime-2.1", "gpt-realtime-2.1-mini", "gpt-realtime-2")
             "deepseek" -> listOf("deepseek-flash", "deepseek-chat")
-            "gemini_account" -> GeminiAccountAuth.DEFAULT_MODELS
             "claude" -> listOf("sonnet", "opus", "haiku")
             "chatgpt" -> return prefs.chatGptModels.map { Model(it.id, it.name, it.description) }.let { list ->
                 if (list.any { it.id == current }) list else listOf(Model(current, displayName(provider, current))) + list
@@ -83,7 +80,6 @@ object Assistants {
             "chatgpt" -> prefs.chatGptModel = model
             "deepseek" -> prefs.deepseekModel = model
             "gemini_flash" -> prefs.geminiFlashModel = model
-            "gemini_account" -> prefs.geminiAccountModel = model
             "claude" -> prefs.claudeModel = model
         }
         activate(prefs, provider)

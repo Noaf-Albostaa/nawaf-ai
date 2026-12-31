@@ -345,15 +345,13 @@ class ModelSheet(
                 menu(efforts.map { it to effortName(it) }, prefs.chatGptEffectiveEffort(model)) { prefs.setChatGptEffort(model, it) }
             }
             "claude" -> menu(listOf("low", "medium", "high").map { it to effortName(it) }, prefs.claudeEffort) { prefs.claudeEffort = it }
-            "deepseek", "gemini_flash", "gemini_account", "openrouter" -> menu(
+            "deepseek", "gemini_flash", "openrouter" -> menu(
                 listOf("auto" to str(R.string.thinking_auto), "off" to str(R.string.thinking_off), "low" to str(R.string.thinking_low)),
                 prefs.thinkingMode,
             ) { prefs.thinkingMode = it }
             else -> null
         }
     }
-
-    private val geminiAccountAuth by lazy { GeminiAccountAuth(prefs) }
 
     private fun effortName(e: String) = when (e) {
         "xhigh" -> str(R.string.effort_xhigh)
@@ -369,7 +367,6 @@ class ModelSheet(
         when (shown) {
             "skydive" -> body.addView(signIn { skydiveAuth.signIn(activity) })
             "chatgpt" -> body.addView(signIn { chatGptAuth.signIn(activity) })
-            "gemini_account" -> body.addView(signIn { geminiAccountAuth.signIn(activity) })
             "claude" -> body.addView(link(str(R.string.sheet_more_settings)) { Assistants.activate(prefs, shown); onChanged(); dialog.dismiss(); onMoreSettings() })
             else -> addKeyField(body)
         }

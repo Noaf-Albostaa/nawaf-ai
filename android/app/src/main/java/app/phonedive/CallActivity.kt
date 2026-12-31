@@ -242,7 +242,7 @@ class CallActivity : Activity() {
     private fun endCall() {
         val am = getSystemService(AudioManager::class.java)
         am?.isMicrophoneMute = false
-        AgentService.instance?.stopSession()
+        AgentService.instance?.endSession("user_hung_up")
         finish()
     }
 
