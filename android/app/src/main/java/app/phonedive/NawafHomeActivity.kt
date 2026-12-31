@@ -112,7 +112,7 @@ class NawafHomeActivity : Activity() {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(dp(4f), dp(6f), dp(4f), dp(10f))
         }
-        header.addView(text("نواف إي آي", 34f, ink, bold = true, heading = true))
+        header.addView(text("noaf.ai", 34f, ink, bold = true, heading = true))
         val who = if (profile.name.isNotBlank()) "أهلاً يا ${profile.name.trim()}" else "أهلاً فيك"
         header.addView(text("$who، أنا مساعدك على الموبايل. احكي أو اكتب، وبنفّذ عنك.", 16f, muted))
         root.addView(header)
@@ -212,7 +212,7 @@ class NawafHomeActivity : Activity() {
         }, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(links, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18f) })
 
-        root.addView(text("نواف إي آي — Manasa Digital", 13f, muted).apply {
+        root.addView(text("noaf.ai — تطوير نواف البوسطة · Manasa Digital", 13f, muted).apply {
             gravity = Gravity.CENTER
             setPadding(0, dp(22f), 0, 0)
         })

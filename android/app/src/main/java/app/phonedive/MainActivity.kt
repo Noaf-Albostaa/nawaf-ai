@@ -747,9 +747,8 @@ class MainActivity : Activity() {
             addView(aboutRow)
 
             val settingsSocials = listOf(
-                Triple(getString(R.string.about_instagram), "@omartamimi.ai", INSTAGRAM_URL),
-                Triple(getString(R.string.about_website), "omartamimi.com", "https://omartamimi.com"),
-                Triple(getString(R.string.about_github), "github.com/tamtom/phonedive", "https://github.com/tamtom/phonedive"),
+                Triple(getString(R.string.about_website), "manasadigital.com", "https://manasadigital.com"),
+                Triple(getString(R.string.about_github), "github.com/Noaf-Albostaa/nawaf-ai", "https://github.com/Noaf-Albostaa/nawaf-ai"),
             )
             settingsSocials.forEach { (label, subtitle, url) ->
                 addView(View(this@MainActivity).apply { setBackgroundColor(strokeSubtle) }, LinearLayout.LayoutParams(-1, 1))
@@ -845,10 +844,8 @@ class MainActivity : Activity() {
         page.addView(sectionLabel(getString(R.string.about_links_title)), lp(bottom = 8))
         val linksCard = card()
         val links = listOf(
-            Triple(getString(R.string.about_website), "omartamimi.com", "https://omartamimi.com"),
-            Triple(getString(R.string.about_guide), "omartamimi.com/tools/phonedive", "https://omartamimi.com/tools/phonedive/"),
-            Triple(getString(R.string.about_github), "github.com/tamtom/phonedive", "https://github.com/tamtom/phonedive"),
-            Triple(getString(R.string.about_instagram), "@omartamimi.ai", INSTAGRAM_URL),
+            Triple(getString(R.string.about_website), "manasadigital.com", "https://manasadigital.com"),
+            Triple(getString(R.string.about_github), "github.com/Noaf-Albostaa/nawaf-ai", "https://github.com/Noaf-Albostaa/nawaf-ai"),
         )
         links.forEachIndexed { idx, (label, subtitle, url) ->
             val row = LinearLayout(this).apply {
@@ -901,8 +898,8 @@ class MainActivity : Activity() {
             .setTitle(R.string.about_license_title)
             .setMessage(text)
             .setPositiveButton(R.string.action_done, null)
-            .setNeutralButton(R.string.about_github) { _, _ ->
-                runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/tamtom/phonedive/blob/main/LICENSE"))) }
+            .setNeutralButton(getString(R.string.about_github)) { _, _ ->
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Noaf-Albostaa/nawaf-ai"))) }
             }
             .show()
     }
@@ -3111,6 +3108,6 @@ class MainActivity : Activity() {
         const val REQ_POST_NOTIF = 104
         const val STATE_SHOWING_SETTINGS = "showing_settings"
         const val STATE_SHOWING_ABOUT = "showing_about"
-        const val INSTAGRAM_URL = "https://www.instagram.com/omartamimi.ai/"
+        const val INSTAGRAM_URL = "https://manasadigital.com"
     }
 }

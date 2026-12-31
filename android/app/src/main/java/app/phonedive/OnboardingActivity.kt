@@ -52,7 +52,7 @@ class OnboardingActivity : Activity() {
         }
 
         root.addView(TextView(this).apply {
-            text = "أهلاً فيك بنواف إي آي"
+            text = "أهلاً فيك بـ noaf.ai"
             textSize = 32f
             setTextColor(ink)
             typeface = NawafType.heading(this@OnboardingActivity, extraBold = true)

@@ -88,7 +88,7 @@ class CallActivity : Activity() {
         })
 
         root.addView(TextView(this).apply {
-            text = "نواف إي آي"
+            text = "noaf.ai"
             textSize = 36f
             setTextColor(DivePalette.INK)
             typeface = NawafType.heading(this@CallActivity, extraBold = true)

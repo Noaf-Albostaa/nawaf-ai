@@ -1,9 +1,9 @@
 <resources>
-    <string name="app_name">نواف إي آي</string>
-    <string name="service_name">تحكم نواف إي آي</string>
-    <string name="service_description">يسمح لتطبيق نواف إي آي بقراءة الشاشة والتقاط نوافذ التطبيقات والنقر والسحب والتمرير والكتابة عندما تطلب ذلك. لا يعمل شيء حتى تقوم بتشغيل نواف إي آي.</string>
-    <string name="notif_service_name">ذاكرة نواف إي آي</string>
-    <string name="text_action_label">اسأل نواف إي آي</string>
+    <string name="app_name">noaf.ai</string>
+    <string name="service_name">تحكم noaf.ai</string>
+    <string name="service_description">يسمح لتطبيق noaf.ai بقراءة الشاشة والتقاط نوافذ التطبيقات والنقر والسحب والتمرير والكتابة عندما تطلب ذلك. لا يعمل شيء حتى تقوم بتشغيل noaf.ai.</string>
+    <string name="notif_service_name">ذاكرة noaf.ai</string>
+    <string name="text_action_label">اسأل noaf.ai</string>
 
     <!-- Status & Header -->
     <string name="status_active">نشط</string>
