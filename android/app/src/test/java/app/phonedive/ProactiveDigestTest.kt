@@ -12,6 +12,7 @@ class ProactiveDigestTest {
         assertEquals(ProactiveDigest.AlertKind.BANK_DEBIT, ProactiveDigest.classify("com.bank", "بنك", "تم خصم 250 ريال من بطاقتك"))
         assertEquals(ProactiveDigest.AlertKind.BILL, ProactiveDigest.classify("com.util", "كهرباء", "فاتورة كهرباء مستحقة اليوم"))
         assertEquals(ProactiveDigest.AlertKind.REMINDER, ProactiveDigest.classify("com.cal", "تذكير", "موعد الدواء بعد 20 دقيقة"))
+        assertEquals(ProactiveDigest.AlertKind.MISSED_CALL, ProactiveDigest.classify("com.google.android.dialer", "سامي", "مكالمة فائتة"))
         assertEquals(ProactiveDigest.AlertKind.OTP, ProactiveDigest.classify("com.bank", "OTP", "رمز التحقق 123456"))
         assertEquals(ProactiveDigest.AlertKind.UNANSWERED_MSG, ProactiveDigest.classify("com.whatsapp", "سامي", "وينك؟"))
     }

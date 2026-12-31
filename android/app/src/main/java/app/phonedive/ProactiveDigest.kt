@@ -6,7 +6,7 @@ package app.phonedive
  */
 object ProactiveDigest {
 
-    enum class AlertKind { BANK_DEBIT, BILL, REMINDER, UNANSWERED_MSG, OTP, OTHER }
+    enum class AlertKind { BANK_DEBIT, BILL, REMINDER, MISSED_CALL, UNANSWERED_MSG, OTP, OTHER }
 
     data class AlertEntry(
         val key: String,
@@ -25,6 +25,10 @@ object ProactiveDigest {
     private val currencyRegex = Regex("""(دينار|ريال|د\.أ|درهم|دولار|\bjod\b|\bsar\b|\baed\b|\busd\b|\beur\b)""", RegexOption.IGNORE_CASE)
     private val billRegex = Regex("""(فاتوره|استحقاق|موعد\s*السداد|\bbill\b|\binvoice\b|\bdue\s*date\b)""", RegexOption.IGNORE_CASE)
     private val reminderRegex = Regex("""(تذكير|موعد|تنبيه|تقويم|\breminder\b|\bappointment\b|\bcalendar\b|\bmeeting\b)""", RegexOption.IGNORE_CASE)
+    private val missedCallRegex = Regex("""(مكالمه\s*فائته|لم\s*يرد|اتصال\s*فائت|\bmissed\s*call\b|\bmissed\s*voice\s*call\b)""", RegexOption.IGNORE_CASE)
+    private val dialerPackages = setOf(
+        "com.google.android.dialer", "com.samsung.android.dialer", "com.android.dialer", "com.android.incallui",
+    )
     private val msgPackages = setOf(
         "com.whatsapp", "com.whatsapp.w4b", "org.telegram.messenger",
         "com.google.android.apps.messaging", "com.samsung.android.messaging", "com.facebook.orca",
@@ -35,6 +39,7 @@ object ProactiveDigest {
         if (otpRegex.containsMatchIn(norm) || otpRegex.containsMatchIn("$title $text")) return AlertKind.OTP
         if (bankDebitRegex.containsMatchIn(norm) || (currencyRegex.containsMatchIn(norm) && norm.contains("بطاق"))) return AlertKind.BANK_DEBIT
         if (billRegex.containsMatchIn(norm)) return AlertKind.BILL
+        if (missedCallRegex.containsMatchIn(norm) || (pkg in dialerPackages && norm.contains("فائت"))) return AlertKind.MISSED_CALL
         if (reminderRegex.containsMatchIn(norm)) return AlertKind.REMINDER
         if (pkg in msgPackages && (title.isNotBlank() || text.isNotBlank())) return AlertKind.UNANSWERED_MSG
         return AlertKind.OTHER
@@ -58,13 +63,19 @@ object ProactiveDigest {
         val debits = fresh.filter { it.kind == AlertKind.BANK_DEBIT }
         val bills = fresh.filter { it.kind == AlertKind.BILL }
         val reminders = fresh.filter { it.kind == AlertKind.REMINDER }
+        val missedCalls = fresh.filter { it.kind == AlertKind.MISSED_CALL }
         val msgs = fresh.filter { it.kind == AlertKind.UNANSWERED_MSG }
 
-        if (debits.isEmpty() && bills.isEmpty() && reminders.isEmpty() && msgs.isEmpty()) {
-            return "صباح الخير! ما عندك تنبيهات مالية أو فواتير أو مواعيد جديدة اليوم. يومك سعيد."
+        if (debits.isEmpty() && bills.isEmpty() && reminders.isEmpty() && missedCalls.isEmpty() && msgs.isEmpty()) {
+            return "صباح الخير! ما عندك تنبيهات مالية أو فواتير أو مكالمات فائتة أو مواعيد جديدة اليوم. يومك سعيد."
         }
         val parts = ArrayList<String>()
         parts += "صباح الخير، هذا ملخصك السريع:"
+        if (missedCalls.isNotEmpty()) {
+            val callers = missedCalls.mapNotNull { it.title.takeIf { t -> t.isNotBlank() } }.distinct().take(2)
+            val detail = if (callers.isNotEmpty()) " من ${callers.joinToString(" و")}" else ""
+            parts += "عندك ${missedCalls.size} مكالمات فائتة$detail."
+        }
         if (debits.isNotEmpty()) parts += "عندك ${debits.size} تنبيهات بنكية أو خصومات."
         if (bills.isNotEmpty()) parts += "عندك ${bills.size} فواتير مستحقة."
         if (reminders.isNotEmpty()) {

@@ -36,6 +36,8 @@ class TextActionActivity : Activity() {
         }
 
         if (action == Intent.ACTION_SEND) {
+            val mime = intent?.type.orEmpty().lowercase()
+            val isMedia = mime.startsWith("audio/") || mime.startsWith("video/")
             val sharedText = intent?.getStringExtra(Intent.EXTRA_TEXT)?.trim().orEmpty()
             val subject = intent?.getStringExtra(Intent.EXTRA_SUBJECT)?.trim().orEmpty()
             val streamUri: Uri? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -47,17 +49,20 @@ class TextActionActivity : Activity() {
             val combined = buildString {
                 if (subject.isNotBlank()) append(subject).append("\n")
                 if (sharedText.isNotBlank()) append(sharedText)
-                if (isEmpty() && streamUri != null) append("ملف تمت مشاركته: ").append(streamUri.lastPathSegment ?: streamUri.toString())
+                if (isEmpty() && streamUri != null) {
+                    append(if (isMedia) "ملف صوت/فيديو (رسالة صوتية أو تسجيل اجتماع): " else "ملف تمت مشاركته: ")
+                    append(streamUri.lastPathSegment ?: streamUri.toString())
+                }
             }.trim()
             if (combined.isEmpty()) { finish(); return }
-            showShareCard(combined)
+            showShareCard(combined, isMedia = isMedia)
             return
         }
 
         finish()
     }
 
-    private fun showShareCard(content: String) {
+    private fun showShareCard(content: String, isMedia: Boolean = false) {
         window.decorView.layoutDirection = View.LAYOUT_DIRECTION_RTL
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -105,8 +110,10 @@ class TextActionActivity : Activity() {
         }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
 
         val row1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        row1.addView(actionBtn("لخّص", primary = true) {
-            dispatchPrompt(content, "summarize"); finish()
+        val primaryLabel = if (isMedia) "فرّغ ولخّص" else "لخّص"
+        val primaryMode = if (isMedia) "transcribe_summarize" else "summarize"
+        row1.addView(actionBtn(primaryLabel, primary = true) {
+            dispatchPrompt(content, primaryMode); finish()
         }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6f) })
         row1.addView(actionBtn("احفظ بالذاكرة", primary = false) {
             LongTermMemory(LongTermMemory.storeFile(filesDir)).save(content, source = "share")
@@ -167,6 +174,7 @@ class TextActionActivity : Activity() {
                 svc.overlay.showAnswer("$text\n$local", anchorBounds = null, onFollowUp = { svc.agent.sendFollowUp(it) })
             } else {
                 val prompt = when (mode) {
+                    "transcribe_summarize" -> "هذا ملف صوتي أو تسجيل اجتماع/رسالة صوتية تمت مشاركته:\n$text\nأعطني ملخصاً واضحاً للنقاط الأساسية وأي مهام أو مواعيد مذكورة فيه بالعربية."
                     "summarize" -> "لخّص هذا المحتوى بإيجاز ووضوح بالعربية:\n$text"
                     "translate" -> "ترجم هذا المحتوى إلى العربية الطبيعية:\n$text"
                     "scam_check" -> "افحص هذه الرسالة أو الرابط وأخبرني باختصار هل هي احتيال أم آمنة ولماذا:\n$text"
