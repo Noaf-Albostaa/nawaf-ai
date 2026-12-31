@@ -334,7 +334,7 @@
     <string name="tile_set_up">Set up</string>
     <string name="tile_active">Active</string>
     <string name="tile_tap_to_talk">Tap to talk</string>
-    <string name="widget_ask_Nawaf AI">Ask Nawaf AI</string>
+    <string name="widget_ask_phonedive">Ask Nawaf AI</string>
     <string name="voice_gemini_failed">Gemini transcription failed. Nawaf AI uses Android speech for now.</string>
     <string name="voice_mic_missing">Microphone permission is missing. Allow microphone in Nawaf AI.</string>
 
