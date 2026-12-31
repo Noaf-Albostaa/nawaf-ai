@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <string name="app_name">Nawaf AI</string>
     <string name="service_name">Nawaf AI Controls</string>
     <string name="service_description">Lets Nawaf AI read the screen, capture app windows, and tap, drag, scroll and type when you ask. Nothing runs until you trigger Nawaf AI.</string>

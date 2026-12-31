@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <string name="app_name">نواف إي آي</string>
     <string name="service_name">تحكم نواف إي آي</string>
     <string name="service_description">يسمح لتطبيق نواف إي آي بقراءة الشاشة والتقاط نوافذ التطبيقات والنقر والسحب والتمرير والكتابة عندما تطلب ذلك. لا يعمل شيء حتى تقوم بتشغيل نواف إي آي.</string>
