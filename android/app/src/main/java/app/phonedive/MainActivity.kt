@@ -71,6 +71,7 @@ class MainActivity : Activity() {
     private lateinit var prefs: Prefs
     private val memory: Memory by lazy { Memory(this) }
     private val chatGptAuth: ChatGptAuth by lazy { ChatGptAuth(prefs) }
+    private val geminiAccountAuth: GeminiAccountAuth by lazy { GeminiAccountAuth(prefs) }
     private val skydiveAuth: SkydiveAuth by lazy { SkydiveAuth(prefs) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -1891,6 +1892,11 @@ class MainActivity : Activity() {
             Triple("chatgpt", "ChatGPT", getString(if (prefs.chatGptSignedIn) R.string.provider_tag_connected else R.string.provider_tag_your_plan)),
             Triple("deepseek", "DeepSeek Flash", getString(if (prefs.deepseekKey != null) R.string.provider_tag_ready else R.string.provider_tag_api_key)),
             Triple("gemini_flash", "Gemini 3.8 Flash", getString(R.string.provider_tag_free_api)),
+            Triple(
+                "gemini_account",
+                "Gemini (Google account)",
+                if (prefs.geminiAccountSignedIn) (prefs.geminiAccountEmail?.takeIf { it.isNotBlank() } ?: getString(R.string.provider_tag_connected)) else "OAuth 2.0",
+            ),
             Triple("claude", "Claude", getString(R.string.provider_tag_local_bridge)),
         )
         for ((id, title, tag) in items) {
@@ -2060,6 +2066,62 @@ class MainActivity : Activity() {
                         startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows")))
                     }
                 })
+            }
+            "gemini_account" -> {
+                val statusText = if (prefs.geminiAccountSignedIn) {
+                    val who = prefs.geminiAccountEmail?.takeIf { it.isNotBlank() } ?: "Google account"
+                    val proj = prefs.geminiAccountProjectId?.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
+                    "متصل: $who$proj"
+                } else {
+                    "غير مسجّل الدخول — سجّل دخولك بحساب Google بدون API key"
+                }
+                providerConfig.addView(mutedText(statusText), lp(bottom = 8))
+
+                val clientInput = EditText(this@MainActivity).apply {
+                    hint = "OAuth Client ID (بدون secret)"
+                    setText(prefs.geminiAccountClientId.orEmpty())
+                    setTextColor(DivePalette.INK)
+                    setHintTextColor(DivePalette.MUTED)
+                    textSize = 14f
+                    setSingleLine(true)
+                    setPadding(dp(14f), dp(11f), dp(14f), dp(11f))
+                    background = diveFieldDrawable(resources.displayMetrics.density, 12f)
+                }
+                providerConfig.addView(clientInput, lp(bottom = 8))
+                providerConfig.addView(pillButton("حفظ OAuth Client ID", 0xFF111111.toInt()) {
+                    prefs.geminiAccountClientId = clientInput.text.toString().trim().takeIf { it.isNotBlank() }
+                    Toast.makeText(this@MainActivity, "تم حفظ OAuth Client ID", Toast.LENGTH_SHORT).show()
+                    refresh()
+                }, lp(bottom = 8))
+
+                val authBtn = pillButton(
+                    if (prefs.geminiAccountSignedIn) getString(R.string.btn_sign_out) else "تسجيل الدخول بحساب Google",
+                    if (prefs.geminiAccountSignedIn) 0xFF334155.toInt() else DivePalette.MANASA_RED,
+                ) {
+                    if (prefs.geminiAccountSignedIn) {
+                        scope.launch { geminiAccountAuth.signOut(); refresh() }
+                    } else {
+                        val cid = clientInput.text.toString().trim()
+                        if (cid.isNotBlank()) prefs.geminiAccountClientId = cid
+                        scope.launch {
+                            Toast.makeText(this@MainActivity, "جاري فتح تسجيل دخول Google…", Toast.LENGTH_SHORT).show()
+                            runCatching { geminiAccountAuth.signIn(this@MainActivity) }
+                                .onSuccess { refresh() }
+                                .onFailure { Toast.makeText(this@MainActivity, it.message, Toast.LENGTH_LONG).show() }
+                        }
+                    }
+                }
+                providerConfig.addView(authBtn, lp(bottom = 8))
+
+                val bar = segmentedContainer()
+                (GeminiAccountAuth.DEFAULT_MODELS + prefs.geminiAccountModel).distinct().forEach { m ->
+                    bar.addView(segmentBtn(m, prefs.geminiAccountModel == m) {
+                        prefs.geminiAccountModel = m
+                        refresh()
+                    })
+                }
+                providerConfig.addView(bar, lp(bottom = 8))
+                addThinkingPicker()
             }
             "gemini_live", "gemini_flash" -> {
                 if (prefs.provider == "gemini_live") {
@@ -2719,6 +2781,7 @@ class MainActivity : Activity() {
             "off" to getString(R.string.backup_off),
             "openrouter" to "OpenRouter",
             "gemini_flash" to "Gemini Flash",
+            "gemini_account" to "Gemini (Google account)",
             "deepseek" to "DeepSeek",
             "chatgpt" to "ChatGPT",
             "claude" to "Claude",

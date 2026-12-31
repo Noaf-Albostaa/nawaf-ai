@@ -57,6 +57,7 @@ class Agent(private val svc: AgentService) {
     private val prefs get() = svc.prefs
     private val chatGptAuth by lazy { ChatGptAuth(prefs) }
     private val skydiveAuth by lazy { SkydiveAuth(prefs) }
+    private val geminiAccountAuth by lazy { GeminiAccountAuth(prefs) }
 
     private var taskJob: Job? = null
     private var turnJob: Deferred<End>? = null
@@ -677,6 +678,7 @@ class Agent(private val svc: AgentService) {
         "chatgpt" -> if (prefs.chatGptSignedIn) ChatGptPlanner(chatGptAuth, prefs.chatGptModel, prefs.chatGptEffectiveEffort(prefs.chatGptModel)) else null
         "deepseek" -> prefs.deepseekKey?.let { DeepSeekPlanner(it, prefs.deepseekModel) }
         "gemini_flash", "gemini_live" -> prefs.geminiKey?.let { GeminiFlashPlanner(it, prefs.geminiFlashModel) }
+        "gemini_account" -> if (prefs.geminiAccountSignedIn) GeminiAccountPlanner(geminiAccountAuth, prefs.geminiAccountModel) else null
         "claude" -> prefs.bridgeUrl.takeIf { it.isNotBlank() }?.let { BridgePlanner(it, prefs.claudeModel, prefs.claudeEffort) }
         else -> null
     }
@@ -696,7 +698,7 @@ class Agent(private val svc: AgentService) {
         val bp = prefs.backupProvider
         if (bp != "off") {
             if (bp == "auto") {
-                val order = listOf("openrouter", "gemini_flash", "deepseek", "chatgpt")
+                val order = listOf("openrouter", "gemini_flash", "gemini_account", "deepseek", "chatgpt")
                 for (cand in order) {
                     if (cand == prefs.provider) continue
                     makeSinglePlanner(cand)?.let { backups += it }
