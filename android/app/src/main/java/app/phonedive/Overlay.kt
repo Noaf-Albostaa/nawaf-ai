@@ -57,17 +57,17 @@ import kotlin.math.sin
 
 /** Minimal, clear pill states — IDLE and WAKE collapse into a sleek 44dp orb with zero text clutter. */
 enum class AgentState(val color: Int, val labelRes: Int) {
-    IDLE(0xFF475569.toInt(), 0),
-    WAKE(0xFF6366F1.toInt(), 0),
-    LISTENING(0xFF3B82F6.toInt(), R.string.state_listening),
-    FOLLOW_UP(0xFF06B6D4.toInt(), R.string.state_follow_up),
-    HEARING(0xFF0EA5E9.toInt(), R.string.state_listening),
-    FINISHING(0xFF0EA5E9.toInt(), R.string.state_processing),
-    THINKING(0xFFF59E0B.toInt(), R.string.state_thinking),
-    ACTING(0xFF10B981.toInt(), R.string.state_acting),
-    WAITING(0xFFEF4444.toInt(), R.string.state_confirm),
-    RECORDING(0xFFDC2626.toInt(), R.string.state_recording),
-    DONE(0xFF10B981.toInt(), R.string.state_done),
+    IDLE(0xFF111111.toInt(), 0),
+    WAKE(0xFFE31E24.toInt(), 0),
+    LISTENING(0xFFE31E24.toInt(), R.string.state_listening),
+    FOLLOW_UP(0xFF6B7280.toInt(), R.string.state_follow_up),
+    HEARING(0xFFE31E24.toInt(), R.string.state_listening),
+    FINISHING(0xFF6B7280.toInt(), R.string.state_processing),
+    THINKING(0xFF111111.toInt(), R.string.state_thinking),
+    ACTING(0xFF111111.toInt(), R.string.state_acting),
+    WAITING(0xFFE31E24.toInt(), R.string.state_confirm),
+    RECORDING(0xFFE31E24.toInt(), R.string.state_recording),
+    DONE(0xFF111111.toInt(), R.string.state_done),
 }
 
 /**

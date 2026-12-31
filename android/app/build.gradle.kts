@@ -24,10 +24,10 @@ android {
         buildConfigField("String", "SEED_GEMINI_KEY", "\"${localStr("phonedive.gemini.key")}\"")
         buildConfigField("String", "SEED_DEEPSEEK_KEY", "\"${localStr("phonedive.deepseek.key")}\"")
     }
-    // People download the APK directly, so compress the libraries and the code inside it.
+    // Fast startup: store DEX uncompressed so Android maps it directly without first-launch decompression.
     packaging {
-        jniLibs.useLegacyPackaging = true
-        dex.useLegacyPackaging = true
+        jniLibs.useLegacyPackaging = false
+        dex.useLegacyPackaging = false
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

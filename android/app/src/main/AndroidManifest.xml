@@ -50,7 +50,13 @@
         <activity android:name=".SpeedCheckActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize"/>
 
-        <!-- Text Selection Menu ("Ask PhoneDive") from any app -->
+        <!-- نواف إي آي: شاشة المكالمة الصوتية المباشرة («اتصل بالمساعد») -->
+        <activity android:name=".CallActivity" android:exported="false"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:launchMode="singleTop"/>
+
+        <!-- Text Selection + Share Menu ("شارك إلى نواف إي آي") from any app -->
         <activity android:name=".TextActionActivity" android:exported="true"
             android:label="@string/text_action_label"
             android:theme="@style/Theme.PhoneDive.Dialog"
@@ -59,6 +65,21 @@
                 <action android:name="android.intent.action.PROCESS_TEXT"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <data android:mimeType="text/plain"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="image/*"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/pdf"/>
             </intent-filter>
         </activity>
 

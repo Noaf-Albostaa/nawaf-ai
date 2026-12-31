@@ -248,22 +248,7 @@ class NawafHomeActivity : Activity() {
     }
 
     private fun startVoice() {
-        val svc = AgentService.instance ?: run {
-            Toast.makeText(this, "فعّل خدمة نواف AI من إمكانية الوصول أولاً", Toast.LENGTH_LONG).show()
-            runCatching { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-            return
-        }
-        if (!Prefs(this).hasActiveCredentials) {
-            Toast.makeText(this, "ضيف مفتاحك المجاني من الإعدادات المتقدمة أولاً", Toast.LENGTH_LONG).show()
-            startActivity(Intent(this, MainActivity::class.java))
-            return
-        }
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 41)
-            return
-        }
-        svc.startSession(listenNow = true)
-        moveTaskToBack(true)
+        startActivity(Intent(this, CallActivity::class.java))
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {

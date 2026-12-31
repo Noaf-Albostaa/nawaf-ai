@@ -2,40 +2,157 @@ package app.phonedive
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 
 /**
- * Android Text Selection Menu handler ("Ask PhoneDive").
- * Highlight any text in any app -> tap "Ask PhoneDive" -> instant offline math/conversion OR live AI answer!
+ * «اسأل / شارك إلى نواف إي آي»
+ * يدعم:
+ * 1. تحديد أي نص داخل أي تطبيق (ACTION_PROCESS_TEXT)
+ * 2. زر «مشاركة / Share» لأي نص، رابط، صورة أو PDF (ACTION_SEND)
  */
 class TextActionActivity : Activity() {
+    private fun dp(v: Float) = (v * resources.displayMetrics.density).toInt()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val selected = intent?.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()?.trim().orEmpty()
-        if (selected.isEmpty()) { finish(); return }
+        val action = intent?.action.orEmpty()
 
+        if (action == Intent.ACTION_PROCESS_TEXT) {
+            val selected = intent?.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()?.trim().orEmpty()
+            if (selected.isEmpty()) { finish(); return }
+            dispatchPrompt(selected, mode = "explain")
+            finish()
+            return
+        }
+
+        if (action == Intent.ACTION_SEND) {
+            val sharedText = intent?.getStringExtra(Intent.EXTRA_TEXT)?.trim().orEmpty()
+            val subject = intent?.getStringExtra(Intent.EXTRA_SUBJECT)?.trim().orEmpty()
+            val streamUri: Uri? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                intent?.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                intent?.getParcelableExtra(Intent.EXTRA_STREAM)
+            }
+            val combined = buildString {
+                if (subject.isNotBlank()) append(subject).append("\n")
+                if (sharedText.isNotBlank()) append(sharedText)
+                if (isEmpty() && streamUri != null) append("ملف تمت مشاركته: ").append(streamUri.lastPathSegment ?: streamUri.toString())
+            }.trim()
+            if (combined.isEmpty()) { finish(); return }
+            showShareCard(combined)
+            return
+        }
+
+        finish()
+    }
+
+    private fun showShareCard(content: String) {
+        window.decorView.layoutDirection = View.LAYOUT_DIRECTION_RTL
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20f), dp(20f), dp(20f), dp(18f))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(22f).toFloat()
+                setColor(Color.WHITE)
+                setStroke(dp(1f), DivePalette.HAIRLINE)
+            }
+        }
+        card.addView(TextView(this).apply {
+            text = "شارك إلى نواف إي آي"
+            textSize = 20f
+            setTextColor(DivePalette.INK)
+            typeface = NawafType.heading(this@TextActionActivity, extraBold = true)
+        })
+        card.addView(TextView(this).apply {
+            text = if (content.length > 180) content.take(180) + "…" else content
+            textSize = 14f
+            setTextColor(DivePalette.MUTED)
+            typeface = NawafType.body(this@TextActionActivity, bold = false)
+            setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(12f).toFloat()
+                setColor(DivePalette.SOFT_PINK)
+            }
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10f); bottomMargin = dp(14f) })
+
+        val row1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        row1.addView(actionBtn("لخّص", primary = true) {
+            dispatchPrompt(content, "summarize"); finish()
+        }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6f) })
+        row1.addView(actionBtn("ترجم للعربية", primary = false) {
+            dispatchPrompt(content, "translate"); finish()
+        }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(6f) })
+        card.addView(row1, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8f) })
+
+        val row2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        row2.addView(actionBtn("اشرح ببساطة", primary = false) {
+            dispatchPrompt(content, "explain"); finish()
+        }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6f) })
+        row2.addView(actionBtn("إلغاء", primary = false) { finish() },
+            LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(6f) })
+        card.addView(row2)
+
+        val wrapper = LinearLayout(this).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(20f), dp(20f), dp(20f), dp(20f))
+            setBackgroundColor(0x66000000)
+            setOnClickListener { finish() }
+            addView(card, LinearLayout.LayoutParams(-1, -2))
+        }
+        setContentView(wrapper)
+    }
+
+    private fun actionBtn(label: String, primary: Boolean, onClick: () -> Unit) = Button(this).apply {
+        text = label
+        textSize = 14f
+        isAllCaps = false
+        setTextColor(if (primary) Color.WHITE else DivePalette.INK)
+        typeface = NawafType.heading(this@TextActionActivity, extraBold = primary)
+        background = GradientDrawable().apply {
+            cornerRadius = dp(999f).toFloat()
+            setColor(if (primary) DivePalette.MANASA_RED else DivePalette.SOFT_PINK)
+        }
+        setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
+        setOnClickListener { onClick() }
+    }
+
+    private fun dispatchPrompt(text: String, mode: String) {
         val prefs = Prefs(this)
         val res = Strings.of(this, prefs)
-        val local = LocalTools.answer(this, selected)
+        val local = if (mode == "explain") LocalTools.answer(this, text) else null
         val svc = AgentService.instance
         if (svc != null) {
             if (!svc.sessionOn) svc.startSession(listenNow = false)
             if (local != null) {
-                svc.overlay.showAnswer("$selected\n$local", anchorBounds = null, onFollowUp = { svc.agent.sendFollowUp(it) })
+                svc.overlay.showAnswer("$text\n$local", anchorBounds = null, onFollowUp = { svc.agent.sendFollowUp(it) })
             } else {
-                val promptLang = when (prefs.languageMode) {
-                    "ar" -> Strings.LANG_AR
-                    "en" -> Strings.LANG_EN
-                    else -> if (Words.hasArabic(selected)) Strings.LANG_AR else Strings.LANG_EN
+                val prompt = when (mode) {
+                    "summarize" -> "لخّص هذا المحتوى بإيجاز ووضوح بالعربية:\n$text"
+                    "translate" -> "ترجم هذا المحتوى إلى العربية الطبيعية:\n$text"
+                    else -> {
+                        val promptLang = when (prefs.languageMode) {
+                            "ar" -> Strings.LANG_AR
+                            "en" -> Strings.LANG_EN
+                            else -> if (Words.hasArabic(text)) Strings.LANG_AR else Strings.LANG_EN
+                        }
+                        Strings.localizedContext(this, promptLang).getString(R.string.text_action_explain_fmt, text)
+                    }
                 }
-                val prompt = Strings.localizedContext(this, promptLang)
-                    .getString(R.string.text_action_explain_fmt, selected)
                 svc.agent.handle(prompt)
             }
         } else {
             Toast.makeText(this, local ?: res.getString(R.string.toast_turn_on_controls_first), Toast.LENGTH_LONG).show()
         }
-        finish()
     }
 }

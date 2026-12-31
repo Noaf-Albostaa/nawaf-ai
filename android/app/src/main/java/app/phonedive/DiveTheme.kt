@@ -252,19 +252,10 @@ class DiveSkyDrawable(var calm: Boolean = false) : Drawable() {
     override fun draw(canvas: Canvas) {
         val b = bounds
         if (b.width() <= 0 || b.height() <= 0) return
-        if (b.width() != lastW || b.height() != lastH || calm != lastCalm) rebuild(b)
-        val bf = b.left.toFloat()
-        val tf = b.top.toFloat()
-        val rf = b.right.toFloat()
-        val btm = b.bottom.toFloat()
-
-        basePaint.shader = baseShader
-        canvas.drawRect(bf, tf, rf, btm, basePaint)
-
-        for (shader in arrayOf(bloomAzure, bloomSun, bloomCyan, bloomCoral)) {
-            bloomPaint.shader = shader
-            canvas.drawRect(bf, tf, rf, btm, bloomPaint)
-        }
+        // Fast flat white canvas (Manasa rule: white dominates; zero heavy multi-pass radial shaders per frame).
+        basePaint.shader = null
+        basePaint.color = Color.WHITE
+        canvas.drawRect(b, basePaint)
     }
 
     override fun setAlpha(alpha: Int) {
