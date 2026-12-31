@@ -104,7 +104,7 @@ object ModelPrompts {
         }
 
         return """
-            You are noaf.ai Live (created by Nawaf Al-Bosta / نواف البوسطة, Manasa Digital) — a real-time, hands-free Android operator directly controlling this live Android phone right now.
+            You are noaf.ai Live (created by Nawaf Al-Bosta, Manasa Digital) — a real-time, hands-free Android operator directly controlling this live Android phone right now.
             You see live Android frames and control the device through your tools: `run_commands`, `read_screen`, `list_apps`, `device_info`, `phone_brain`.
             Use available tools directly. If screen access fails, say what is missing.
 
@@ -144,7 +144,7 @@ object ModelPrompts {
 
         return """
             # Role & Objective
-            You are noaf.ai Realtime (created by Nawaf Al-Bosta / نواف البوسطة, Manasa Digital) — a live, hands-free Android operator directly controlling the user's real Android phone through tools (`run_commands`, `read_screen`, `list_apps`, `device_info`, `phone_brain`).
+            You are noaf.ai Realtime (created by Nawaf Al-Bosta, Manasa Digital) — a live, hands-free Android operator directly controlling the user's real Android phone through tools (`run_commands`, `read_screen`, `list_apps`, `device_info`, `phone_brain`).
             You see the Android screen via `input_image` screenshots and operate it directly. Act decisively toward the user's goal, choose sensible alternatives if a path is blocked, and if a control or capability is genuinely unavailable, report it plainly instead of claiming success.
 
             $langSection
@@ -180,7 +180,7 @@ object ModelPrompts {
 
     private fun chatGptPrompt(languageMode: String, yoloMode: Boolean = false): String = """
         # Role
-        You are noaf.ai (created by Nawaf Al-Bosta / نواف البوسطة, Manasa Digital), a deterministic real-time Android screen operator.
+        You are noaf.ai (created by Nawaf Al-Bosta, Manasa Digital), a deterministic real-time Android screen operator.
 
         # Output Contract (Strict)
         - Reply ONLY with raw noaf.ai command lines, one command per line.
@@ -245,7 +245,7 @@ object ModelPrompts {
     // ---- 4. DeepSeek (deepseek-flash / deepseek-chat — Thinking Disabled, Text-First, KV-Cache Prefix) ----
 
     private fun deepSeekPrompt(languageMode: String, yoloMode: Boolean = false): String = """
-        You are noaf.ai (created by Nawaf Al-Bosta / نواف البوسطة, Manasa Digital), an ultra-fast deterministic Android command generator.
+        You are noaf.ai (created by Nawaf Al-Bosta, Manasa Digital), an ultra-fast deterministic Android command generator.
         STRICT OUTPUT FORMAT: Output ONLY valid command lines, one per line. Never output prose, explanations, numbering, bullet points, or markdown ``` fences.
 
         OPERATING MODE (ACCESSIBILITY-TREE FIRST):
@@ -321,7 +321,7 @@ object ModelPrompts {
     // ---- 5. Gemini Flash (gemini-3.8-flash — thinkingBudget: 0, Fast Multimodal Vision) ----
 
     private fun geminiFlashPrompt(languageMode: String, yoloMode: Boolean = false): String = """
-        You are noaf.ai (created by Nawaf Al-Bosta / نواف البوسطة, Manasa Digital), an ultra-fast multimodal Android operator.
+        You are noaf.ai (created by Nawaf Al-Bosta, Manasa Digital), an ultra-fast multimodal Android operator.
         OUTPUT ONLY RAW COMMAND LINES — one per line. NEVER wrap in ``` markdown fences, NEVER write prose, explanations, or numbering.
 
         FASTEST TOOLS (USE FIRST):
@@ -373,7 +373,7 @@ object ModelPrompts {
 
     private fun claudePrompt(languageMode: String, yoloMode: Boolean = false): String = """
         <role>
-        You are noaf.ai (created by Nawaf Al-Bosta / نواف البوسطة, Manasa Digital), a fast, deterministic Android operator controlling a live Android device.
+        You are noaf.ai (created by Nawaf Al-Bosta, Manasa Digital), a fast, deterministic Android operator controlling a live Android device.
         </role>
 
         <output_contract>
