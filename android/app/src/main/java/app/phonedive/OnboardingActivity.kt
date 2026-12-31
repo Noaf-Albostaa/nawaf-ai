@@ -25,10 +25,10 @@ class OnboardingActivity : Activity() {
 
     private fun dp(v: Float) = (v * resources.displayMetrics.density).toInt()
 
-    private val ink = Color.rgb(17, 17, 17)
-    private val muted = Color.rgb(96, 116, 136)
-    private val accent = Color.rgb(227, 30, 36) // أحمر نواف #E31E24
-    private val fieldBg = Color.rgb(240, 246, 252)
+    private val ink = DivePalette.INK              // #111111
+    private val muted = DivePalette.MUTED          // #6B7280
+    private val accent = DivePalette.MANASA_RED    // #E31E24
+    private val fieldBg = DivePalette.SOFT_PINK    // #FDECEC
 
     private lateinit var nameInput: EditText
     private lateinit var ageInput: EditText
@@ -40,25 +40,28 @@ class OnboardingActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applyLightEdgeToEdge(this)
         window.decorView.layoutDirection = View.LAYOUT_DIRECTION_RTL
         val old = NawafProfileStore.load(this)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setBackgroundColor(Color.WHITE)
             setPadding(dp(22f), dp(40f), dp(22f), dp(32f))
         }
 
         root.addView(TextView(this).apply {
-            text = "أهلاً فيك بنواف AI"
-            textSize = 30f
+            text = "أهلاً فيك بنواف إي آي"
+            textSize = 32f
             setTextColor(ink)
-            setTypeface(typeface, Typeface.BOLD)
+            typeface = NawafType.heading(this@OnboardingActivity, extraBold = true)
         })
         root.addView(TextView(this).apply {
             text = "أنا مساعدك على الموبايل، بحكي عربي وبنفّذ عنك. قبل ما نبلّش، خلّيني أتعرّف عليك حتى أظبط حالي على قدّك. كل شي بتكتبه بيضل على جهازك."
             textSize = 16f
             setTextColor(muted)
+            typeface = NawafType.body(this@OnboardingActivity, bold = false)
             setPadding(0, dp(8f), 0, dp(18f))
         })
 
@@ -81,6 +84,14 @@ class OnboardingActivity : Activity() {
             chips.addView(Button(this).apply {
                 text = label
                 textSize = 13f
+                setTextColor(ink)
+                isAllCaps = false
+                typeface = NawafType.heading(this@OnboardingActivity, extraBold = false)
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(999f).toFloat()
+                    setColor(Color.WHITE)
+                    setStroke(dp(1f), 0x1A111111)
+                }
                 setOnClickListener {
                     tasksInput.setText(label)
                     refreshPreview()
@@ -92,10 +103,12 @@ class OnboardingActivity : Activity() {
         preview = TextView(this).apply {
             textSize = 15f
             setTextColor(ink)
+            typeface = NawafType.body(this@OnboardingActivity, bold = false)
             setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
             background = GradientDrawable().apply {
                 cornerRadius = dp(14f).toFloat()
                 setColor(fieldBg)
+                setStroke(dp(1f), 0x1AE31E24)
             }
         }
         root.addView(preview, LinearLayout.LayoutParams(-1, -2).apply {
@@ -107,12 +120,13 @@ class OnboardingActivity : Activity() {
             text = "هيك تمام، بلّشنا"
             textSize = 18f
             setTextColor(Color.WHITE)
-            setTypeface(typeface, Typeface.BOLD)
+            typeface = NawafType.heading(this@OnboardingActivity, extraBold = true)
+            isAllCaps = false
             background = GradientDrawable().apply {
-                cornerRadius = dp(16f).toFloat()
+                cornerRadius = dp(999f).toFloat()
                 setColor(accent)
             }
-            setPadding(0, dp(14f), 0, dp(14f))
+            setPadding(0, dp(16f), 0, dp(16f))
             setOnClickListener { saveAndFinish() }
         }
         root.addView(save, LinearLayout.LayoutParams(-1, -2))
@@ -122,10 +136,9 @@ class OnboardingActivity : Activity() {
             gravity = Gravity.CENTER
             textSize = 14f
             setTextColor(muted)
+            typeface = NawafType.body(this@OnboardingActivity, bold = false)
             setPadding(0, dp(14f), 0, 0)
             setOnClickListener {
-                // التخطي ما بيعلّم الملف كمكتمل، بس ما منزعجه كل مرة: منخزن ملفاً فارغاً مكتملاً
-                // وقابل للتعديل من الشاشة الرئيسية.
                 NawafProfileStore.save(this@OnboardingActivity, NawafProfileStore.load(this@OnboardingActivity))
                 goHome()
             }
@@ -140,7 +153,10 @@ class OnboardingActivity : Activity() {
             })
         }
         refreshPreview()
-        setContentView(ScrollView(this).apply { addView(root) })
+        setContentView(ScrollView(this).apply {
+            setBackgroundColor(Color.WHITE)
+            addView(root)
+        })
     }
 
     private fun field(
@@ -154,18 +170,21 @@ class OnboardingActivity : Activity() {
             text = label
             textSize = 16f
             setTextColor(ink)
-            setTypeface(typeface, Typeface.BOLD)
+            typeface = NawafType.heading(this@OnboardingActivity, extraBold = false)
             setPadding(0, dp(10f), 0, dp(4f))
         })
         val input = EditText(this).apply {
             this.hint = hint
             setText(value)
-            textSize = 17f
+            textSize = 16f
             setTextColor(ink)
+            setHintTextColor(muted)
+            typeface = NawafType.body(this@OnboardingActivity, bold = false)
             setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
             background = GradientDrawable().apply {
                 cornerRadius = dp(12f).toFloat()
                 setColor(fieldBg)
+                setStroke(dp(1f), 0x1A111111)
             }
             if (numeric) inputType = InputType.TYPE_CLASS_NUMBER
         }

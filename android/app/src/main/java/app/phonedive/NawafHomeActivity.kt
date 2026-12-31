@@ -20,20 +20,20 @@ import android.widget.TextView
 import android.widget.Toast
 
 /*
- * نواف AI — الشاشة الرئيسية الجديدة (v2).
- * خفيفة عن قصد: ما بتبني واجهة الإعدادات الضخمة ولا بتشغّل نماذج أو مزوّدين
- * عند الفتح. كل شي ثقيل بينتظر أول استخدام فعلي.
- * الهوية: أبيض وأسود وأحمر #E31E24، عربي RTL، خط النظام.
+ * نواف إي آي (Nawaf AI) — الشاشة الرئيسية (v2) بهوية Manasa Digital.
+ * أبيض غالب (#FFFFFF)، حبر أسود (#111111)، وردي ناعم (#FDECEC)، رمادي (#6B7280)،
+ * وأحمر Manasa (#E31E24) للمسة الأساسية الواحدة في الشاشة.
+ * الخطوط: Cairo (700/800) للعناوين والأزرار، وAlmarai (400/700) للنصوص والفقرات.
  */
 class NawafHomeActivity : Activity() {
 
     private fun dp(v: Float) = (v * resources.displayMetrics.density).toInt()
 
-    private val ink = Color.rgb(17, 17, 17)
-    private val muted = Color.rgb(105, 105, 105)
-    private val red = Color.rgb(227, 30, 36) // #E31E24
-    private val cardBg = Color.rgb(247, 247, 247)
-    private val line = Color.rgb(232, 232, 232)
+    private val ink = DivePalette.INK              // #111111
+    private val muted = DivePalette.MUTED          // #6B7280
+    private val red = DivePalette.MANASA_RED       // #E31E24
+    private val cardBg = DivePalette.SOFT_PINK     // #FDECEC
+    private val line = 0x1A111111
 
     private lateinit var status: TextView
     private lateinit var commandInput: EditText
@@ -41,6 +41,7 @@ class NawafHomeActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applyLightEdgeToEdge(this)
         // مقابلة التعارف أول شي، ولحالها: ما منبني أي واجهة ثقيلة وراها.
         val profile = NawafProfileStore.load(this)
         if (!profile.done) {
@@ -61,11 +62,15 @@ class NawafHomeActivity : Activity() {
         if (::status.isInitialized) refreshStatus()
     }
 
-    private fun text(s: String, size: Float, color: Int = ink, bold: Boolean = false) = TextView(this).apply {
+    private fun text(s: String, size: Float, color: Int = ink, bold: Boolean = false, heading: Boolean = false) = TextView(this).apply {
         text = s
         textSize = size * fontScale
         setTextColor(color)
-        if (bold) setTypeface(typeface, Typeface.BOLD)
+        typeface = if (heading) {
+            NawafType.heading(this@NawafHomeActivity, extraBold = bold)
+        } else {
+            NawafType.body(this@NawafHomeActivity, bold = bold)
+        }
     }
 
     private fun card(): LinearLayout = LinearLayout(this).apply {
@@ -75,7 +80,7 @@ class NawafHomeActivity : Activity() {
         background = GradientDrawable().apply {
             cornerRadius = dp(16f).toFloat()
             setColor(cardBg)
-            setStroke(dp(1f), line)
+            setStroke(dp(1f), 0x1AE31E24)
         }
     }
 
@@ -83,13 +88,14 @@ class NawafHomeActivity : Activity() {
         text = label
         textSize = 14f * fontScale
         setTextColor(ink)
+        typeface = NawafType.heading(this@NawafHomeActivity, extraBold = false)
         isAllCaps = false
         background = GradientDrawable().apply {
             cornerRadius = dp(999f).toFloat()
             setColor(Color.WHITE)
             setStroke(dp(1f), line)
         }
-        setPadding(dp(14f), dp(8f), dp(14f), dp(8f))
+        setPadding(dp(14f), dp(10f), dp(14f), dp(10f))
         setOnClickListener { onTap() }
     }
 
@@ -100,37 +106,33 @@ class NawafHomeActivity : Activity() {
             setPadding(dp(20f), dp(36f), dp(20f), dp(28f))
         }
 
-        // الترويسة بهوية نواف: شريط أسود وشعار أحمر.
+        // الترويسة بهوية Manasa Digital: أبيض غالب وعنوان أسود بخط Cairo.
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(18f), dp(18f), dp(18f), dp(18f))
-            background = GradientDrawable().apply {
-                cornerRadius = dp(20f).toFloat()
-                setColor(ink)
-            }
+            setPadding(dp(4f), dp(6f), dp(4f), dp(10f))
         }
-        header.addView(text("نواف AI", 30f, Color.WHITE, bold = true))
+        header.addView(text("نواف إي آي", 34f, ink, bold = true, heading = true))
         val who = if (profile.name.isNotBlank()) "أهلاً يا ${profile.name.trim()}" else "أهلاً فيك"
-        header.addView(text("$who، أنا مساعدك على الموبايل. احكي أو اكتب، وبنفّذ عنك.", 15f, Color.rgb(220, 220, 220)))
+        header.addView(text("$who، أنا مساعدك على الموبايل. احكي أو اكتب، وبنفّذ عنك.", 16f, muted))
         root.addView(header)
 
-        status = text("", 13f, muted).apply { setPadding(0, dp(12f), 0, dp(4f)) }
+        status = text("", 14f, muted).apply { setPadding(dp(4f), dp(6f), dp(4f), dp(4f)) }
         root.addView(status)
         refreshStatus()
 
-        // زر الصوت الكبير: قلب التجربة.
+        // زر الصوت الكبير: لمسة الأحمر الأساسية الوحيدة في الشاشة (#E31E24).
         val voice = Button(this).apply {
-            text = "🎙  احكي معي"
-            textSize = 22f * fontScale
+            text = "احكي معي"
+            textSize = 20f * fontScale
             setTextColor(Color.WHITE)
-            setTypeface(typeface, Typeface.BOLD)
+            typeface = NawafType.heading(this@NawafHomeActivity, extraBold = true)
             isAllCaps = false
             background = GradientDrawable().apply {
                 cornerRadius = dp(999f).toFloat()
                 setColor(red)
             }
-            setPadding(0, dp(18f), 0, dp(18f))
+            setPadding(0, dp(16f), 0, dp(16f))
             setOnClickListener { startVoice() }
         }
         root.addView(voice, LinearLayout.LayoutParams(-1, -2).apply {
@@ -138,13 +140,15 @@ class NawafHomeActivity : Activity() {
             bottomMargin = dp(16f)
         })
 
-        // أمر مكتوب.
+        // أمر مكتوب داخل بطاقة #FDECEC ناعمة.
         val writeCard = card()
-        writeCard.addView(text("أو اكتب أمرك", 16f, ink, bold = true))
+        writeCard.addView(text("أو اكتب أمرك", 18f, ink, bold = true, heading = true))
         commandInput = EditText(this).apply {
             hint = "مثال: افتح واتساب، أو مؤقت خمس دقايق"
             textSize = 16f * fontScale
             setTextColor(ink)
+            setHintTextColor(muted)
+            typeface = NawafType.body(this@NawafHomeActivity, bold = false)
             setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
             background = GradientDrawable().apply {
                 cornerRadius = dp(12f).toFloat()
@@ -157,7 +161,7 @@ class NawafHomeActivity : Activity() {
             text = "نفّذ"
             textSize = 16f * fontScale
             setTextColor(Color.WHITE)
-            setTypeface(typeface, Typeface.BOLD)
+            typeface = NawafType.heading(this@NawafHomeActivity, extraBold = true)
             isAllCaps = false
             background = GradientDrawable().apply {
                 cornerRadius = dp(12f).toFloat()
@@ -171,8 +175,8 @@ class NawafHomeActivity : Activity() {
         root.addView(writeCard)
 
         // اقتراحات على قد ملفه + أوامر مجانية فورية.
-        root.addView(text("جرّب بنقرة وحدة", 16f, ink, bold = true).apply {
-            setPadding(0, dp(20f), 0, dp(8f))
+        root.addView(text("جرّب بنقرة وحدة", 22f, ink, bold = true, heading = true).apply {
+            setPadding(0, dp(22f), 0, dp(10f))
         })
         val chips = (profile.suggestions() + listOf("شغّل الفلاش", "مؤقت خمس دقايق", "كبّر الصوت")).distinct().take(6)
         var row: LinearLayout? = null
@@ -184,12 +188,10 @@ class NawafHomeActivity : Activity() {
             row?.addView(chip(label) { runCommand(label) },
                 LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6f) })
         }
-        root.addView(text("الأوامر المجانية بتشتغل فوراً بلا مفتاح وبلا إنترنت.", 12f, muted))
+        root.addView(text("الأوامر المجانية بتشتغل فوراً بلا مفتاح وبلا إنترنت.", 13f, muted))
 
         // المفاتيح: معلّم، خصوصية، سرعة.
-        val toggles = card().apply {
-            (layoutParams as? LinearLayout.LayoutParams)?.topMargin = dp(18f)
-        }
+        val toggles = card()
         toggles.addView(toggleRow("وضع المعلّم", "بيشرح بالعربي وهو بينفّذ",
             NawafProfileStore.teacherMode(this)) { NawafProfileStore.setTeacherMode(this, it) })
         toggles.addView(toggleRow("درع الخصوصية", "بيطمس كلمات السر والأرقام قبل إرسال الشاشة",
@@ -205,13 +207,12 @@ class NawafHomeActivity : Activity() {
         }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6f) })
         links.addView(chip("شارك إنجازي") { NawafShare.shareLastTask(this) },
             LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6f) })
-        links.addView(chip("الإعدادات المتقدمة") {
+        links.addView(chip("الإعدادات") {
             startActivity(Intent(this, MainActivity::class.java))
         }, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(links, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18f) })
 
-        root.addView(text("نواف AI من تطوير نواف البوسطة — مبني على PhoneDive لعمر التميمي (GPLv3).",
-            11f, muted).apply {
+        root.addView(text("نواف إي آي — Manasa Digital", 13f, muted).apply {
             gravity = Gravity.CENTER
             setPadding(0, dp(22f), 0, 0)
         })
@@ -223,11 +224,11 @@ class NawafHomeActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(6f), 0, dp(6f))
+            setPadding(0, dp(8f), 0, dp(8f))
         }
         val labels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        labels.addView(text(title, 15f, ink, bold = true))
-        labels.addView(text(sub, 12f, muted))
+        labels.addView(text(title, 16f, ink, bold = true, heading = true))
+        labels.addView(text(sub, 13f, muted))
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
         row.addView(Switch(this).apply {
             isChecked = initial
