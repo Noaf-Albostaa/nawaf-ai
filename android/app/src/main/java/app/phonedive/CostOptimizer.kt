@@ -49,12 +49,12 @@ object CostOptimizer {
                 reason = "local_shortcut",
             )
         }
-        if (input.consecutiveFailures >= 2) {
+        if (input.consecutiveFailures >= 1) {
             return RoutingDecision(
                 tier = Tier.VISION_STRONG,
                 sendScreenshot = true,
                 maxImageWidthPx = 1080,
-                reason = "escalated_after_failures",
+                reason = "escalated_after_failure",
             )
         }
         val labelRatio = if (input.visibleElementCount > 0) {

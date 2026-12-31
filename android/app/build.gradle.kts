@@ -17,17 +17,17 @@ android {
         applicationId = "com.manasadigital.nawafai"
         minSdk = 30
         targetSdk = 36
-        versionCode = 104
-        versionName = "1.4.0"
-        // Phones only. The x86 libraries are for emulators and added more than 110 MB.
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        versionCode = 105
+        versionName = "1.4.1"
+        // Modern 64-bit Android phones only — cuts duplicated 32-bit WebRTC + ONNX Runtime binaries.
+        ndk { abiFilters += listOf("arm64-v8a") }
         buildConfigField("String", "SEED_GEMINI_KEY", "\"${localStr("phonedive.gemini.key")}\"")
         buildConfigField("String", "SEED_DEEPSEEK_KEY", "\"${localStr("phonedive.deepseek.key")}\"")
     }
-    // Fast startup: store DEX uncompressed so Android maps it directly without first-launch decompression.
+    // Compress native libraries and DEX so direct APK download stays small (~22-28 MB).
     packaging {
-        jniLibs.useLegacyPackaging = false
-        dex.useLegacyPackaging = false
+        jniLibs.useLegacyPackaging = true
+        dex.useLegacyPackaging = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
