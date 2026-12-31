@@ -25,9 +25,9 @@ class OnboardingActivity : Activity() {
 
     private fun dp(v: Float) = (v * resources.displayMetrics.density).toInt()
 
-    private val ink = Color.rgb(18, 32, 48)
+    private val ink = Color.rgb(17, 17, 17)
     private val muted = Color.rgb(96, 116, 136)
-    private val accent = Color.rgb(14, 116, 233)
+    private val accent = Color.rgb(227, 30, 36) // أحمر نواف #E31E24
     private val fieldBg = Color.rgb(240, 246, 252)
 
     private lateinit var nameInput: EditText
@@ -213,7 +213,7 @@ class OnboardingActivity : Activity() {
     }
 
     private fun goHome() {
-        startActivity(Intent(this, MainActivity::class.java).apply {
+        startActivity(Intent(this, NawafHomeActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
         })
         finish()

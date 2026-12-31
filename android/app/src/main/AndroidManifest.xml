@@ -29,13 +29,18 @@
         android:theme="@style/Theme.PhoneDive" android:allowBackup="false"
         android:networkSecurityConfig="@xml/network">
 
-        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+        <!-- نواف AI v2: الشاشة الرئيسية الخفيفة هي أول ما بيشوفه المستخدم -->
+        <activity android:name=".NawafHomeActivity" android:exported="true" android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+
+        <!-- شاشة PhoneDive الأصلية: إعدادات متقدمة ومزوّدون -->
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"/>
 
         <!-- نواف AI: مقابلة التعارف بأول تثبيت -->
         <activity android:name=".OnboardingActivity" android:exported="false"

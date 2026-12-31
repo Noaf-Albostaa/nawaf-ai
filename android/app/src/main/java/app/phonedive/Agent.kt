@@ -954,22 +954,36 @@ class Agent(private val svc: AgentService) {
     }
 
     private suspend fun waitForHands() {
-        while (SystemClock.uptimeMillis() - lastUserTouch < 1100) delay(120)
+        // وضع السرعة: انتظار أقصر بعد لمسة المستخدم، بس بيضل في حارس ضد التداخل.
+        val guardMs = if (NawafProfileStore.fastMode(svc)) 650L else 1100L
+        while (SystemClock.uptimeMillis() - lastUserTouch < guardMs) delay(80)
     }
 
     /** Captures element table + crisp 960px Q78 screenshot (with Set-of-Marks when labels are sparse or stuck). */
     private suspend fun look(task: Task?, n: Int): Observation {
         val obs = svc.screen.tree()
+        // وضع السرعة (نواف AI v2): إذا عناصر الشاشة مقروءة نصياً بما يكفي،
+        // منخطط من النص بلا لقطة — بتوفر التقاطاً ورفعاً وتوكنز بكل خطوة.
+        // اللقطة بترجع فوراً عند التعثر أو الشاشات البصرية أو طلب صريح.
+        val fast = NawafProfileStore.fastMode(svc)
         val wantImage = when (prefs.screenshots) {
             "always" -> true
             "never" -> false
-            else -> task == null || task.lookNext || task.stuck > 0 || obs.labelled < 6 ||
-                Prompt.isVisualApp(obs.pkg, obs.app) ||
-                Prompt.drawing(task.text) || (n == 1 && Prompt.visual(task.text))
+            else -> if (fast) {
+                task == null || task.lookNext || task.stuck > 0 || obs.labelled < 4 ||
+                    Prompt.isVisualApp(obs.pkg, obs.app) ||
+                    Prompt.drawing(task.text) || (n == 1 && Prompt.visual(task.text) && obs.labelled < 8)
+            } else {
+                task == null || task.lookNext || task.stuck > 0 || obs.labelled < 6 ||
+                    Prompt.isVisualApp(obs.pkg, obs.app) ||
+                    Prompt.drawing(task.text) || (n == 1 && Prompt.visual(task.text))
+            }
         }
         if (wantImage) {
             val useSom = prefs.setOfMarks && (obs.labelled < 8 || (task?.stuck ?: 0) > 0)
-            obs.image = svc.screen.captureClean(maxDim = 960, quality = 78, somFor = if (useSom) obs else null)
+            // لقطة أصغر بوضع السرعة: 720px Q62 بدل 960px Q78 — رفع أسرع وتوكنز أقل.
+            obs.image = if (fast) svc.screen.captureClean(maxDim = 720, quality = 62, somFor = if (useSom) obs else null)
+                        else svc.screen.captureClean(maxDim = 960, quality = 78, somFor = if (useSom) obs else null)
             obs.somAnnotated = useSom && obs.image != null
         }
         return obs
@@ -983,7 +997,8 @@ class Agent(private val svc: AgentService) {
         prefetch = null
         var obs = ready?.let { runCatching { it.await() }.getOrNull() }
         if (obs != null && (obs.windowSerial != svc.windowSerial || t0 - obs.takenAt > 4500)) obs = null
-        if (obs != null && obs.image != null && prefs.screenshots == "auto" && obs.labelled >= 6 &&
+        if (obs != null && obs.image != null && prefs.screenshots == "auto" &&
+            obs.labelled >= (if (NawafProfileStore.fastMode(svc)) 4 else 6) &&
             !Prompt.isVisualApp(obs.pkg, obs.app) &&
             !Prompt.drawing(task.text) && !Prompt.visual(task.text)) { obs.image = null; obs.somAnnotated = false }
         if (obs == null) obs = look(task, n)

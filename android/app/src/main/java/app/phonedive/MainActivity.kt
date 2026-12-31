@@ -69,9 +69,9 @@ import kotlinx.coroutines.launch
  */
 class MainActivity : Activity() {
     private lateinit var prefs: Prefs
-    private lateinit var memory: Memory
-    private lateinit var chatGptAuth: ChatGptAuth
-    private lateinit var skydiveAuth: SkydiveAuth
+    private val memory: Memory by lazy { Memory(this) }
+    private val chatGptAuth: ChatGptAuth by lazy { ChatGptAuth(prefs) }
+    private val skydiveAuth: SkydiveAuth by lazy { SkydiveAuth(prefs) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private lateinit var skyDrawable: DiveSkyDrawable
@@ -174,12 +174,8 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         applyLightEdgeToEdge(this)
         prefs = Prefs(this)
-        if (!NawafProfileStore.load(this).done) {
-            startActivity(Intent(this, OnboardingActivity::class.java))
-        }
-        memory = Memory(this)
-        chatGptAuth = ChatGptAuth(prefs)
-        skydiveAuth = SkydiveAuth(prefs)
+        // v2: مقابلة التعارف صارت بوابة الشاشة الرئيسية الخفيفة، وmemory والمصادقات
+        // صارت كسولة (lazy) فما بتنبنى إلا عند أول استخدام فعلي — فتح أسرع.
         showingSettings = savedInstanceState?.getBoolean(STATE_SHOWING_SETTINGS, false) ?: false
         showingAbout = savedInstanceState?.getBoolean(STATE_SHOWING_ABOUT, false) ?: false
 

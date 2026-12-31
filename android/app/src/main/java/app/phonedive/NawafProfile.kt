@@ -126,6 +126,14 @@ object NawafProfileStore {
         ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("privacy_shield", on).apply()
     }
 
+    /** وضع السرعة: قراءة الشاشة نصياً، ولقطة بس عند الحاجة. مفعّل افتراضياً. */
+    fun fastMode(ctx: Context): Boolean =
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("fast_mode", true)
+
+    fun setFastMode(ctx: Context, on: Boolean) {
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("fast_mode", on).apply()
+    }
+
     fun lastTask(ctx: Context): String =
         ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString("last_task", "") ?: ""
 
