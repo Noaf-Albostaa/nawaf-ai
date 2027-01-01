@@ -830,8 +830,8 @@ class Overlay(private val svc: AgentService) {
         }
 
         private fun spawnSparkles(x: Float, y: Float, now: Long) {
-            val spread = dp(20f)
-            val colors = intArrayOf(0xFFFBBF24.toInt(), 0xFF38BDF8.toInt(), 0xFFFB7185.toInt(), Color.WHITE)
+            val spread = dp(24f)
+            val colors = intArrayOf(0xFFE31E24.toInt(), 0xFFFDECEC.toInt(), 0xFFB9171C.toInt(), Color.WHITE)
             val angles = doubleArrayOf(-2.45, -1.35, -0.35, 2.35)
             for (i in angles.indices) {
                 val r = spread * (0.85f + (i % 2) * 0.3f)

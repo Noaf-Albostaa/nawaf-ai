@@ -28,9 +28,18 @@ class NawafWidget : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action == ACTION_TAP) {
+            // Point the widget to our clean Compose launcher when the service isn't connected yet.
             val svc = AgentService.instance
-            if (svc != null) svc.startSession(listenNow = true)
-            else context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            if (svc != null) {
+                runCatching { svc.startSession(listenNow = true) }
+            } else {
+                runCatching {
+                    context.startActivity(
+                        Intent(context, com.manasadigital.nawafai.ui.NawafComposeActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                }
+            }
         }
     }
 
