@@ -30,7 +30,8 @@ object ManasaColors {
     val Ink = Color(0xFF111111)
     val White = Color(0xFFFFFFFF)
     val SoftPink = Color(0xFFFDECEC)
-    val Muted = Color(0xFF6B7280)
+    // Darkened for WCAG AA >= 4.5:1 contrast on both White and SoftPink (#FDECEC) surfaces
+    val Muted = Color(0xFF4B5563)
     val Hairline = Color(0x1A111111)
 }
 

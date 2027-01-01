@@ -18,9 +18,24 @@ object L {
 
     fun init(dir: File) { file = File(dir, "nawaf.log") }
 
-    fun i(tag: String, msg: String) { Log.i(tag, msg); write("I", msg) }
-    fun d(tag: String, msg: String) { Log.d(tag, msg); write("D", msg) }
-    fun w(tag: String, msg: String) { Log.w(tag, msg); write("W", msg) }
+    fun i(tag: String, msg: String) {
+        val safe = LocalPolicyGuard.sanitizeLog(msg)
+        if (BuildConfig.DEBUG) Log.i(tag, safe)
+        write("I", safe)
+    }
+
+    fun d(tag: String, msg: String) {
+        if (!BuildConfig.DEBUG) return
+        val safe = LocalPolicyGuard.sanitizeLog(msg)
+        Log.d(tag, safe)
+        write("D", safe)
+    }
+
+    fun w(tag: String, msg: String) {
+        val safe = LocalPolicyGuard.sanitizeLog(msg)
+        if (BuildConfig.DEBUG) Log.w(tag, safe)
+        write("W", safe)
+    }
 
     private fun write(level: String, msg: String) {
         val f = file ?: return

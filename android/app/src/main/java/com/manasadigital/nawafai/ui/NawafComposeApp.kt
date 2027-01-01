@@ -48,6 +48,10 @@ import androidx.compose.ui.unit.sp
 import com.manasadigital.nawafai.AgentDialogueActivity
 import com.manasadigital.nawafai.AgentService
 import com.manasadigital.nawafai.AutomationRules
+import com.manasadigital.nawafai.ExecutionMode
+import com.manasadigital.nawafai.LocalDiagnostics
+import com.manasadigital.nawafai.LocalIntentModel
+import com.manasadigital.nawafai.LocalPolicyGuard
 import com.manasadigital.nawafai.LongTermMemory
 import com.manasadigital.nawafai.NawafOffline
 import com.manasadigital.nawafai.NawafProfile
@@ -55,6 +59,7 @@ import com.manasadigital.nawafai.NawafProfileStore
 import com.manasadigital.nawafai.PhoneBrain
 import com.manasadigital.nawafai.Prefs
 import com.manasadigital.nawafai.ScamGuard
+import com.manasadigital.nawafai.SkillEngine
 import java.io.File
 
 /**
@@ -249,41 +254,57 @@ private fun OnboardingFlow(initial: NawafProfile, onFinish: (NawafProfile) -> Un
 @Composable
 private fun HomeTab(profile: NawafProfile) {
     val ctx = LocalContext.current
+    val prefs = remember { Prefs(ctx) }
+    val localModel = remember { LocalIntentModel.loadFromAssets(ctx) }
+    val publicSkills = remember { SkillEngine.loadPublicLibrary(ctx) }
     var command by remember { mutableStateOf("") }
     var statusMsg by remember { mutableStateOf("") }
+    val mode = prefs.executionMode
+    LocalPolicyGuard.activeMode = mode
     val greeting = if (profile.name.isNotBlank()) "أهلاً ${profile.name}" else "أهلاً بك"
 
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        NoafBrandMark(size = 44.dp)
-        Spacer(Modifier.width(12.dp))
-        Column {
-            Text("noaf.ai", style = MaterialTheme.typography.headlineSmall)
-            Text(greeting, style = MaterialTheme.typography.bodyMedium)
-        }
-    }
-
-    Spacer(Modifier.height(22.dp))
-    Text("كيف أساعدك اليوم؟", style = MaterialTheme.typography.displaySmall)
-    Spacer(Modifier.height(16.dp))
-
-    // Single strong Manasa red CTA on Home screen
-    Button(
-        onClick = { ctx.startActivity(Intent(ctx, CallComposeActivity::class.java)) },
-        modifier = Modifier.fillMaxWidth().height(60.dp),
-        shape = RoundedCornerShape(999.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = ManasaColors.Red),
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Text("احكي معي الآن", fontFamily = CairoFont, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = ManasaColors.White)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            NoafBrandMark(size = 44.dp)
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text("noaf.ai", style = MaterialTheme.typography.headlineSmall)
+                Text(greeting, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        Text(
+            text = if (mode == ExecutionMode.LOCAL_ONLY) {
+                if (localModel != null) "● ذكاء محلي جاهز" else "● أوامر أساسية"
+            } else {
+                "● ${mode.labelAr}"
+            },
+            fontFamily = CairoFont,
+            fontSize = 12.sp,
+            color = if (mode == ExecutionMode.LOCAL_ONLY) ManasaColors.Ink else ManasaColors.RedDark,
+        )
     }
 
     Spacer(Modifier.height(18.dp))
+    Text("شو بدك أعمل؟", style = MaterialTheme.typography.displaySmall)
+    Text(
+        if (mode == ExecutionMode.LOCAL_ONLY) {
+            "يعمل على جهازك بلا مفتاح وبلا إنترنت وبلا التقاط صور."
+        } else {
+            "الوضع الحالي: ${mode.labelAr}"
+        },
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.padding(top = 4.dp, bottom = 14.dp),
+    )
+
     ManasaCard {
-        Text("أمر سريع", style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(8.dp))
         OutlinedTextField(
             value = command,
             onValueChange = { command = it },
-            placeholder = { Text("مثال: تذكّر موعد بكرا، أو افتح واتساب…") },
+            placeholder = { Text("مثال: مؤقت خمس عشرة دقيقة، أو شغل الفلاش…") },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(14.dp),
         )
@@ -297,33 +318,51 @@ private fun HomeTab(profile: NawafProfile) {
                 when {
                     norm.startsWith("تذكر ") -> {
                         ltm.save(cmd.substringAfter(' ').trim(), source = "home")
-                        statusMsg = "تم الحفظ في الذاكرة."
+                        statusMsg = "حُفظت كملاحظة محلية على جهازك (بدون ضبط منبّه)."
                     }
                     norm.contains("ملخص الصباح") -> statusMsg = PhoneBrain.morningBriefing()
                     norm.contains("http://") || norm.contains("https://") || norm.contains("احتيال") ->
                         statusMsg = ScamGuard.formatArabicVerdict(ScamGuard.analyze(cmd))
                     else -> {
+                        // 1. Run deterministic local handler first (timer, torch, volume, settings, dialer).
                         val offline = NawafOffline.run(ctx, cmd)
                         if (offline != null) {
+                            LocalDiagnostics.ruleFallbacks.incrementAndGet()
                             statusMsg = offline
                         } else {
-                            val svc = AgentService.instance
-                            if (svc != null) {
-                                if (!svc.sessionOn) svc.startSession(listenNow = false)
-                                svc.agent.handle(cmd)
-                                statusMsg = "تم إرسال الأمر للمساعد."
+                            // 2. Run real on-device Arabic intent classifier (zero network!).
+                            val pred = localModel?.predict(cmd)
+                            if (pred != null && pred.accepted) {
+                                val skill = publicSkills.firstOrNull { it.id == pred.skillId }
+                                statusMsg = "فهمت الطلب محلياً: «${skill?.nameAr ?: pred.skillId}» " +
+                                    "(ثقة ${(pred.confidence * 100).toInt()}% · ${pred.inferenceMs}ms)\n" +
+                                    (skill?.expectedOutcomeAr ?: "")
+                            } else if (mode == ExecutionMode.LOCAL_ONLY) {
+                                statusMsg = if (pred != null) {
+                                    "لم أفهم الطلب بثقة كافية محلياً (ثقة ${(pred.confidence * 100).toInt()}%). " +
+                                        "جرّب: مؤقت، فلاش، صوت، إعدادات الواي فاي، أو اتصل برقم. لم يُرسل شيء لأي خدمة خارجية."
+                                } else {
+                                    "النموذج المحلي غير محمّل — الأوامر الأساسية فقط متاحة الآن. لم يُرسل شيء لأي خدمة خارجية."
+                                }
                             } else {
-                                statusMsg = "فعّل إمكانية الوصول من تبويب الإعدادات."
+                                val svc = AgentService.instance
+                                if (svc != null) {
+                                    if (!svc.sessionOn) svc.startSession(listenNow = false)
+                                    svc.agent.handle(cmd)
+                                    statusMsg = "أُرسل الطلب إلى الجلسة النشطة (${mode.labelAr})."
+                                } else {
+                                    statusMsg = "فعّل إمكانية الوصول من تبويب الإعدادات."
+                                }
                             }
                         }
                     }
                 }
                 command = ""
             },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(999.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = ManasaColors.Ink),
-        ) { Text("تنفيذ", fontFamily = CairoFont, color = ManasaColors.White) }
+            colors = ButtonDefaults.buttonColors(containerColor = ManasaColors.Red),
+        ) { Text("تنفيذ محلي", fontFamily = CairoFont, color = ManasaColors.White, fontWeight = FontWeight.Bold) }
     }
 
     if (statusMsg.isNotBlank()) {
@@ -331,17 +370,34 @@ private fun HomeTab(profile: NawafProfile) {
         ManasaCard { Text(statusMsg, style = MaterialTheme.typography.bodyLarge) }
     }
 
-    Spacer(Modifier.height(16.dp))
+    Spacer(Modifier.height(14.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         QuickTile("ملخص الصباح", Modifier.weight(1f)) { statusMsg = PhoneBrain.morningBriefing() }
         QuickTile("ذاكرتي", Modifier.weight(1f)) {
             val hits = LongTermMemory(LongTermMemory.storeFile(ctx.filesDir)).all().take(3)
             statusMsg = if (hits.isEmpty()) "الذاكرة فارغة حالياً." else hits.joinToString("\n• ", prefix = "• ") { it.text }
         }
-        QuickTile("اتصل مترجم", Modifier.weight(1f)) {
-            Prefs(ctx).callMode = "translate_ar_en"
-            ctx.startActivity(Intent(ctx, CallComposeActivity::class.java))
+        QuickTile("مكالمة صوتية", Modifier.weight(1f)) {
+            if (mode == ExecutionMode.LOCAL_ONLY) {
+                statusMsg = "المكالمة الصوتية المباشرة تتطلب تفعيل مزوّد خارجي اختياري من الإعدادات."
+            } else {
+                ctx.startActivity(Intent(ctx, CallComposeActivity::class.java))
+            }
         }
+    }
+
+    Spacer(Modifier.height(14.dp))
+    ManasaCard {
+        Text("تشخيص محلي مباشر", style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "استدعاءات النموذج المحلي: ${LocalDiagnostics.modelCalls.get()} · " +
+                "القواعد: ${LocalDiagnostics.ruleFallbacks.get()} · " +
+                "الصور الملتقطة: ${LocalDiagnostics.screenshotsCaptured.get()} · " +
+                "طلبات خارجية: ${LocalDiagnostics.externalRequests.get()} · " +
+                "زمن الاستجابة: ${LocalDiagnostics.lastInferenceMs.get()}ms (P95: ${LocalDiagnostics.p95InferenceMs()}ms)",
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 
@@ -445,6 +501,7 @@ private fun SettingsTab(onEditProfile: () -> Unit) {
     var teacher by remember { mutableStateOf(NawafProfileStore.teacherMode(ctx)) }
     var shield by remember { mutableStateOf(NawafProfileStore.privacyShield(ctx)) }
     var fast by remember { mutableStateOf(NawafProfileStore.fastMode(ctx)) }
+    var execMode by remember { mutableStateOf(prefs.executionMode) }
     var showAdvanced by remember { mutableStateOf(false) }
     var showProviders by remember { mutableStateOf(false) }
 
@@ -453,7 +510,37 @@ private fun SettingsTab(onEditProfile: () -> Unit) {
         return
     }
 
-    Text("الإعدادات", style = MaterialTheme.typography.headlineSmall)
+    Text("الإعدادات والخصوصية", style = MaterialTheme.typography.headlineSmall)
+    Spacer(Modifier.height(12.dp))
+
+    ManasaCard {
+        Text("وضع التشغيل والخصوصية", style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "الوضع المحلي يعمل بدون مفتاح أو حساب أو شبكة، ويمنع التقاط الشاشة.",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Spacer(Modifier.height(8.dp))
+        ExecutionMode.entries.forEach { m ->
+            OutlinedButton(
+                onClick = {
+                    execMode = m
+                    prefs.executionMode = m
+                    if (m == ExecutionMode.LOCAL_ONLY) {
+                        AgentService.instance?.endSession("switched_to_local_only")
+                    }
+                    Toast.makeText(ctx, "تم التبديل إلى: ${m.labelAr}", Toast.LENGTH_SHORT).show()
+                },
+                modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                shape = RoundedCornerShape(999.dp),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = if (execMode == m) ManasaColors.Ink else ManasaColors.White,
+                    contentColor = if (execMode == m) ManasaColors.White else ManasaColors.Ink,
+                ),
+            ) { Text(m.labelAr, fontFamily = CairoFont) }
+        }
+    }
+
     Spacer(Modifier.height(12.dp))
 
     ManasaCard {

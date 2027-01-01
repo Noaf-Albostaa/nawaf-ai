@@ -7,6 +7,12 @@ import org.junit.Test
 class ScamGuardTest {
 
     @Test
+    fun blankInputReturnsUnknownNotSafe() {
+        val res = ScamGuard.analyze("   ")
+        assertEquals(ScamGuard.Level.UNKNOWN, res.level)
+    }
+
+    @Test
     fun safeMessageReturnsSafe() {
         val res = ScamGuard.analyze("مرحبا أحمد، نتلاقى اليوم الساعة 5 بالقهوة؟")
         assertEquals(ScamGuard.Level.SAFE, res.level)

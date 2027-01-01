@@ -28,6 +28,25 @@ class Prefs(context: Context) {
     private fun long(name: String, default: Long) = sp.getLong(name, default)
     private fun put(name: String, value: Long) = sp.edit().putLong(name, value).apply()
 
+    // ---- Active Execution Mode (Local-First by default for fresh installs!) ----
+    var executionMode: ExecutionMode
+        get() {
+            val saved = sp.getString("execution_mode", null)
+            if (saved != null) return ExecutionMode.fromId(saved)
+            // Preserve existing upgraded users who already configured a cloud key without auto-starting cloud sessions.
+            val hasAnySavedKey = !sp.getString("gmk", null).isNullOrBlank() ||
+                !sp.getString("dsk", null).isNullOrBlank() ||
+                !sp.getString("oak", null).isNullOrBlank() ||
+                !sp.getString("ork", null).isNullOrBlank() ||
+                !sp.getString("cg_at", null).isNullOrBlank()
+            return if (hasAnySavedKey) ExecutionMode.CLOUD_TEXT_ONLY else ExecutionMode.LOCAL_ONLY
+        }
+        set(v) {
+            put("execution_mode", v.id)
+            LocalPolicyGuard.activeMode = v
+            LocalPolicyGuard.rotateEpoch()
+        }
+
     // ---- Active AI Provider ----
     // "skydive" | "gemini_live" | "openai_realtime" | "openrouter" | "chatgpt" | "deepseek" | "gemini_flash" | "claude"
     var provider: String
@@ -35,6 +54,11 @@ class Prefs(context: Context) {
         set(v) = put("provider", v)
 
     /** Automatic backup failover for turn-based providers: "auto" | "off" | provider id. */
+    /** Whether a text command may open the mic automatically. Always false unless user explicitly taps Talk. */
+    var shareProfileWithCloud: Boolean
+        get() = bool("share_profile_cloud", false)
+        set(v) = put("share_profile_cloud", v)
+
     var backupProvider: String
         get() = str("backup_provider", "off")
         set(v) = put("backup_provider", v)

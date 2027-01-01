@@ -19,6 +19,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -26,8 +27,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.manasadigital.nawafai.ExecutionMode
 import com.manasadigital.nawafai.Prefs
 
 private data class SimpleProvider(val id: String, val title: String, val subtitle: String, val hint: String)
@@ -40,7 +43,8 @@ fun ProvidersScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
     var activeProvider by remember { mutableStateOf(prefs.provider) }
-    var keyDraft by remember { mutableStateOf("") }
+    // Isolated draft per provider so switching cards never leaks or carries over another provider's key.
+    val keyDrafts = remember { mutableStateMapOf<String, String>() }
 
     val providers = remember {
         listOf(
@@ -99,28 +103,35 @@ fun ProvidersScreen(onBack: () -> Unit) {
                     }
                     OutlinedButton(
                         onClick = {
+                            if (!hasKey(p.id)) {
+                                activeProvider = p.id
+                                Toast.makeText(ctx, "أدخل مفتاح ${p.title} أولاً قبل التفعيل", Toast.LENGTH_SHORT).show()
+                                return@OutlinedButton
+                            }
                             activeProvider = p.id
                             prefs.provider = p.id
-                            if (p.id in setOf("gemini_live", "openai_realtime") && prefs.micMode == "smart") {
-                                prefs.micMode = "live"
+                            if (prefs.executionMode == ExecutionMode.LOCAL_ONLY) {
+                                prefs.executionMode = ExecutionMode.CLOUD_TEXT_ONLY
                             }
-                            Toast.makeText(ctx, "تم تفعيل ${p.title}", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(ctx, "تم تفعيل ${p.title} (وضع نص الشاشة فقط)", Toast.LENGTH_SHORT).show()
                         },
                         shape = RoundedCornerShape(999.dp),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = if (selected) ManasaColors.Ink else ManasaColors.White,
-                            contentColor = if (selected) ManasaColors.White else ManasaColors.Ink,
+                            containerColor = if (selected && ready) ManasaColors.Ink else ManasaColors.White,
+                            contentColor = if (selected && ready) ManasaColors.White else ManasaColors.Ink,
                         ),
                     ) {
-                        Text(if (selected) "مفعّل" else "اختر", fontFamily = CairoFont, fontWeight = FontWeight.Bold)
+                        Text(if (selected && ready) "مفعّل" else if (ready) "تفعيل" else "أضف مفتاحاً", fontFamily = CairoFont, fontWeight = FontWeight.Bold)
                     }
                 }
                 if (selected) {
+                    val draft = keyDrafts[p.id].orEmpty()
                     Spacer(Modifier.height(10.dp))
                     OutlinedTextField(
-                        value = keyDraft,
-                        onValueChange = { keyDraft = it },
+                        value = draft,
+                        onValueChange = { keyDrafts[p.id] = it },
                         placeholder = { Text(if (ready) "مفتاح محفوظ · الصق للتحديث" else p.hint) },
+                        visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
@@ -129,20 +140,21 @@ fun ProvidersScreen(onBack: () -> Unit) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         Button(
                             onClick = {
-                                if (keyDraft.isNotBlank()) {
-                                    saveKey(p.id, keyDraft)
-                                    keyDraft = ""
-                                    Toast.makeText(ctx, "تم حفظ المفتاح بأمان", Toast.LENGTH_SHORT).show()
+                                if (draft.isNotBlank()) {
+                                    saveKey(p.id, draft)
+                                    keyDrafts[p.id] = ""
+                                    Toast.makeText(ctx, "تم حفظ المفتاح بأمان على جهازك", Toast.LENGTH_SHORT).show()
                                 }
                             },
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(999.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = ManasaColors.Red),
+                            colors = ButtonDefaults.buttonColors(containerColor = ManasaColors.RedDark),
                         ) { Text("حفظ المفتاح", fontFamily = CairoFont, color = ManasaColors.White) }
                         if (ready) {
                             OutlinedButton(
                                 onClick = {
                                     saveKey(p.id, "")
+                                    keyDrafts[p.id] = ""
                                     Toast.makeText(ctx, "تم حذف المفتاح", Toast.LENGTH_SHORT).show()
                                 },
                                 shape = RoundedCornerShape(999.dp),

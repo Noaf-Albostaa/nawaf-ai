@@ -7,7 +7,7 @@ package com.manasadigital.nawafai
  */
 object ScamGuard {
 
-    enum class Level { SAFE, SUSPICIOUS, HIGH_RISK }
+    enum class Level { UNKNOWN, SAFE, SUSPICIOUS, HIGH_RISK }
 
     data class ScamResult(
         val score: Int,
@@ -42,7 +42,7 @@ object ScamGuard {
     fun analyze(text: String, sender: String? = null): ScamResult {
         val cleaned = LocalTools.arabicDigitsToLatin(text).trim()
         if (cleaned.isBlank()) {
-            return ScamResult(0, Level.SAFE, emptyList(), emptyList())
+            return ScamResult(0, Level.UNKNOWN, listOf("لم يُدخَل أي نص أو رابط للفحص"), emptyList())
         }
         val norm = normalizeForScan(cleaned)
         val urls = urlRegex.findAll(cleaned).map { it.value.trimEnd('.', ',', ';', ')', ']') }.distinct().toList()
@@ -117,7 +117,8 @@ object ScamGuard {
     private fun normalizeForScan(s: String): String = LongTermMemory.normalizeArabic(s)
 
     fun formatArabicVerdict(result: ScamResult): String = when (result.level) {
-        Level.SAFE -> "آمن مبدئياً (${result.score}/100) — لا توجد مؤشرات احتيال واضحة."
+        Level.UNKNOWN -> "أدخل نصاً أو رابطاً أولاً لإجراء الفحص المحلي."
+        Level.SAFE -> "لم نجد مؤشرات احتيال واضحة محلياً (${result.score}/100) — الفحص محلي ولا يضمن سلامة الروابط المجهولة 100%."
         Level.SUSPICIOUS -> "مشبوه (${result.score}/100): ${result.reasons.joinToString(" · ")}"
         Level.HIGH_RISK -> "خطر مرتفع (${result.score}/100) — لا تضغط الرابط! ${result.reasons.joinToString(" · ")}"
     }

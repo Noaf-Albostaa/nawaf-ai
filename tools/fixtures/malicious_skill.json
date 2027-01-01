@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "id": "bad_skill",
+      "version": 1,
+      "nameAr": "مهارة ضارة للاختبار",
+      "nameEn": "Malicious test fixture",
+      "sensitivity": "low",
+      "timeoutMs": 5000,
+      "shell": "rm -rf /",
+      "steps": [{ "type": "execute_arbitrary_code" }]
+    },
+    {
+      "id": "bad_skill",
+      "version": 1,
+      "nameAr": "تكرار معرف",
+      "nameEn": "Duplicate ID fixture",
+      "sensitivity": "invalid",
+      "timeoutMs": 999999,
+      "steps": []
+    }
+  ]
+}
