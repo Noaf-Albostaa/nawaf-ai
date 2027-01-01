@@ -29,14 +29,18 @@
         android:theme="@style/Theme.NawafAI" android:allowBackup="false"
         android:networkSecurityConfig="@xml/network">
 
-        <!-- نواف AI v2: الشاشة الرئيسية الخفيفة هي أول ما بيشوفه المستخدم -->
-        <activity android:name=".NawafHomeActivity" android:exported="true" android:launchMode="singleTask"
+        <!-- noaf.ai v2.0.0: واجهة Jetpack Compose + Material 3 الجديدة بالكامل -->
+        <activity android:name=".ui.NawafComposeActivity" android:exported="true" android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+
+        <!-- شاشة احتياطية -->
+        <activity android:name=".NawafHomeActivity" android:exported="false" android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"/>
 
         <!-- شاشة Nawaf AI الأصلية: إعدادات متقدمة ومزوّدون -->
         <activity android:name=".MainActivity" android:exported="false" android:launchMode="singleTask"

@@ -1,6 +1,9 @@
 import java.util.Properties
 
-plugins { id("com.android.application") }
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
 
 val localProps = Properties().apply {
     val f = rootProject.file("local.properties")
@@ -10,15 +13,18 @@ fun localStr(key: String): String =
     (localProps.getProperty(key) ?: "").replace("\\", "\\\\").replace("\"", "\\\"")
 
 android {
-    buildFeatures { buildConfig = true }
+    buildFeatures {
+        buildConfig = true
+        compose = true
+    }
     namespace = "com.manasadigital.nawafai"
     compileSdk = 37
     defaultConfig {
         applicationId = "com.manasadigital.nawafai"
         minSdk = 30
         targetSdk = 36
-        versionCode = 115
-        versionName = "1.9.0"
+        versionCode = 200
+        versionName = "2.0.0"
         // Modern 64-bit Android phones only — cuts duplicated 32-bit WebRTC + ONNX Runtime binaries.
         ndk { abiFilters += listOf("arm64-v8a") }
         buildConfigField("String", "SEED_GEMINI_KEY", "\"${localStr("nawaf.gemini.key").ifBlank { localStr("phonedive.gemini.key") }}\"")
@@ -58,6 +64,11 @@ android {
 }
 
 dependencies {
+    implementation(platform("androidx.compose:compose-bom:2025.05.00"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.activity:activity-compose:1.10.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
     implementation("androidx.core:core-ktx:1.20.0")
