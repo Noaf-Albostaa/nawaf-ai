@@ -9,6 +9,7 @@
  */
 
 import fs from "node:fs";
+import { pathToFileURL } from "node:url";
 
 const FORBIDDEN_KEYS = new Set(["script", "shell", "exec", "eval", "code", "rawUrl", "downloadUrl", "commandLine"]);
 const ALLOWED_STEP_TYPES = new Set([
@@ -72,7 +73,7 @@ export function validateLibrary(data) {
   return errors;
 }
 
-if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, "/")}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const filePath = process.argv[2];
   if (!filePath) {
     console.error("Usage: node tools/validate_skills.mjs <path-to-json>");
