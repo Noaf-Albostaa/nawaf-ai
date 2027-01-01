@@ -61,7 +61,7 @@ private val NawafTypography = Typography(
     titleMedium = TextStyle(fontFamily = CairoFont, fontWeight = FontWeight.Bold, fontSize = 17.sp, lineHeight = 24.sp, color = ManasaColors.Ink),
     bodyLarge = TextStyle(fontFamily = AlmaraiFont, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 24.sp, color = ManasaColors.Ink),
     bodyMedium = TextStyle(fontFamily = AlmaraiFont, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp, color = ManasaColors.Muted),
-    labelLarge = TextStyle(fontFamily = CairoFont, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = ManasaColors.White),
+    labelLarge = TextStyle(fontFamily = CairoFont, fontWeight = FontWeight.Bold, fontSize = 15.sp),
     labelSmall = TextStyle(fontFamily = CairoFont, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = ManasaColors.Muted),
 )
 

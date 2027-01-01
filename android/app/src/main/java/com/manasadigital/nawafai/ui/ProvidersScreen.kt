@@ -162,6 +162,7 @@ fun ProvidersScreen(onBack: () -> Unit) {
                             text = if (selected && ready) "مفعّل" else if (ready) "تفعيل" else if (p.usesOAuth) "دخول" else "مفتاح",
                             fontFamily = CairoFont,
                             fontWeight = FontWeight.Bold,
+                            color = if (selected && ready) Color.White else Color(0xFF111111),
                         )
                     }
                 }
