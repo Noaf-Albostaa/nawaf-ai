@@ -67,16 +67,20 @@ class OpenAiCompatibleChatTransport(
         .build(),
 ) : ChatProviderTransport {
 
-    private fun endpointFor(providerId: String): String = when (providerId) {
+    private fun endpointFor(providerId: String): String? = when (providerId) {
         "openrouter" -> "https://openrouter.ai/api/v1/chat/completions"
         "deepseek" -> "https://api.deepseek.com/v1/chat/completions"
         "meta_muse_spark" -> "https://api.meta.ai/v1/chat/completions"
-        else -> "https://openrouter.ai/api/v1/chat/completions"
+        else -> null
     }
 
     override fun complete(req: ChatCompletionRequest): Result<ChatCompletionResponse> {
         val startMs = System.currentTimeMillis()
         return runCatching {
+            val endpoint = endpointFor(req.providerId)
+                ?: throw IllegalArgumentException(
+                    "المزوّد «${req.providerId}» غير مدعوم في محرك الشات النصي هذا. لم يُرسل مفتاحك لأي عنوان آخر."
+                )
             LocalPolicyGuard.requireNetworkAiAllowed("chat:${req.providerId}")
             val msgsJson = JSONArray()
             if (req.systemPrompt.isNotBlank()) {
@@ -96,7 +100,7 @@ class OpenAiCompatibleChatTransport(
                 .toString()
 
             val httpReq = Request.Builder()
-                .url(endpointFor(req.providerId))
+                .url(endpoint)
                 .header("Authorization", "Bearer ${req.apiKey}")
                 .header("Content-Type", "application/json")
                 .post(bodyJson.toRequestBody("application/json; charset=utf-8".toMediaType()))

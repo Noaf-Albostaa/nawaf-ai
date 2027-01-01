@@ -170,4 +170,19 @@ class ChatMemoryAcceptanceTest {
             newFile.delete()
         }
     }
+
+    @Test
+    fun unsupportedProviderIsRejectedWithoutFallbackToOpenRouter() {
+        val transport = OpenAiCompatibleChatTransport()
+        val req = ChatCompletionRequest(
+            providerId = "gemini_live",
+            modelId = "gemini-live-1",
+            apiKey = "fake-gemini-key",
+            systemPrompt = "",
+            messages = emptyList(),
+        )
+        val res = transport.complete(req)
+        assertTrue(res.isFailure)
+        assertTrue(res.exceptionOrNull() is IllegalArgumentException)
+    }
 }
