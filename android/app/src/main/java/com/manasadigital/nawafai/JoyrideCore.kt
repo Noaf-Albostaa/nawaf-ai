@@ -268,6 +268,7 @@ object RestrictedSettings {
         settings.getString(settings.getIdentifier("app_restricted_settings_lockscreen_title", "string", "com.android.settings"))
     }.getOrNull()?.takeIf { it.isNotBlank() } ?: context.getString(R.string.setup_block_menu)
 
+    @androidx.annotation.RequiresApi(33)
     fun blockedSource(source: Int): Boolean =
         source == PackageInstaller.PACKAGE_SOURCE_DOWNLOADED_FILE || source == PackageInstaller.PACKAGE_SOURCE_LOCAL_FILE
 }

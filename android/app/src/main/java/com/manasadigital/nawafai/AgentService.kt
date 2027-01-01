@@ -5,6 +5,7 @@
 package com.manasadigital.nawafai
 
 import androidx.annotation.RequiresApi
+import androidx.core.content.ContextCompat
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.InputMethod
 import android.content.BroadcastReceiver
@@ -132,7 +133,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         instance = this
         onStateChanged?.invoke()
         if (BuildConfig.DEBUG) {
-            registerReceiver(debug, IntentFilter(DEBUG_ACTION), "android.permission.DUMP", null, Context.RECEIVER_EXPORTED)
+            ContextCompat.registerReceiver(this, debug, IntentFilter(DEBUG_ACTION), "android.permission.DUMP", null, ContextCompat.RECEIVER_EXPORTED)
         }
         TileService.requestListeningState(this, ComponentName(this, StartTile::class.java))
         L.i(TAG, "Nawaf AI 10x service connected")
@@ -334,7 +335,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
             overlay.show()
             if (!screenOffRegistered) {
                 runCatching {
-                    registerReceiver(screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF), Context.RECEIVER_NOT_EXPORTED)
+                    ContextCompat.registerReceiver(this, screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)
                     screenOffRegistered = true
                 }
             }

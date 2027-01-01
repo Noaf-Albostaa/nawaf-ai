@@ -4,6 +4,7 @@
 
 package com.manasadigital.nawafai
 
+import android.annotation.SuppressLint
 import androidx.annotation.RequiresApi
 import java.util.Locale
 import android.Manifest
@@ -926,6 +927,7 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     @Suppress("DEPRECATION")
+    @SuppressLint("GestureBackNavigation")
     override fun onBackPressed() {
         if (showingAbout) {
             setAboutVisible(false)
