@@ -65,19 +65,19 @@ object NawafOffline {
             return "فتحت إعدادات الشاشة$who، حرّك مؤشر السطوع"
         }
 
-        // مؤقّت بأرقام عربية مكتوبة أو منطوقة ببساطة: "مؤقت خمس دقايق"
-        timerSeconds(n)?.let { secs ->
+        // مؤقّت بأرقام عربية أو مكتوبة أو مركّبة أو كسور: "مؤقت خمس عشرة دقيقة"، "دقيقة ونص"، "نص ساعة"
+        parseTimerSeconds(n)?.let { secs ->
             val intent = Intent(AlarmClock.ACTION_SET_TIMER).apply {
                 putExtra(AlarmClock.EXTRA_LENGTH, secs)
-                putExtra(AlarmClock.EXTRA_MESSAGE, "نواف AI")
+                putExtra(AlarmClock.EXTRA_MESSAGE, "noaf.ai")
                 putExtra(AlarmClock.EXTRA_SKIP_UI, true)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             return try {
                 ctx.startActivity(intent)
-                "حطّيت مؤقّت ${humanDuration(secs)}$who"
+                "فتحت شاشة إعداد المؤقّت (${humanDuration(secs)})$who — تأكد من بدئه في تطبيق الساعة."
             } catch (e: Exception) {
-                null
+                "ما لقيت تطبيق ساعة يدعم المؤقّت$who."
             }
         }
 
@@ -141,24 +141,79 @@ object NawafOffline {
         }
     }
 
-    private val wordNumbers = mapOf(
-        "واحد" to 1, "وحده" to 1, "دقيقه" to 1, "ثانيه" to 1,
-        "تنين" to 2, "اثنين" to 2, "دقيقتين" to 2,
-        "تلات" to 3, "ثلاث" to 3, "اربع" to 4, "أربع" to 4,
-        "خمس" to 5, "خمسه" to 5, "ست" to 6, "سبع" to 7, "ثمان" to 8,
-        "تسع" to 9, "عشر" to 10, "عشره" to 10, "نص ساعه" to 30,
+    private val unitWords = setOf(
+        "دقيقه", "دقائق", "دقايق", "دقيقتين", "ساعه", "ساعات", "ساعتين",
+        "ثانيه", "ثواني", "ثانيتين", "minute", "minutes", "min", "second", "seconds", "sec", "hour", "hours",
     )
 
-    private fun timerSeconds(n: String): Int? {
+    private val numberWords = mapOf(
+        "واحد" to 1, "واحده" to 1, "وحده" to 1,
+        "تنين" to 2, "اثنين" to 2, "اثنان" to 2,
+        "تلات" to 3, "ثلاث" to 3, "ثلاثه" to 3, "تلاته" to 3,
+        "اربع" to 4, "اربعه" to 4,
+        "خمس" to 5, "خمسه" to 5,
+        "ست" to 6, "سته" to 6,
+        "سبع" to 7, "سبعه" to 7,
+        "ثمان" to 8, "ثمانيه" to 8, "تمانيه" to 8,
+        "تسع" to 9, "تسعه" to 9,
+        "عشر" to 10, "عشره" to 10,
+        "احد عشر" to 11, "حداشر" to 11,
+        "اثنا عشر" to 12, "اطناشر" to 12,
+        "ثلاثه عشر" to 13, "تلتعشر" to 13,
+        "اربعه عشر" to 14, "اربعطشر" to 14,
+        "خمس عشرة" to 15, "خمس عشره" to 15, "خمسه عشر" to 15, "خمستعشر" to 15, "خمستاشر" to 15,
+        "عشرين" to 20, "ثلاثين" to 30, "تلاتين" to 30, "اربعين" to 40, "خمسين" to 50,
+    )
+
+    /**
+     * Pure testable Arabic + English timer duration parser.
+     * Supports Arabic/Latin digits, compound numbers ("خمس عشرة دقيقة" -> 900s),
+     * duals ("دقيقتين" -> 120s), and fractions ("دقيقة ونص" -> 90s, "نص ساعة" -> 1800s, "ربع ساعة" -> 900s).
+     */
+    fun parseTimerSeconds(raw: String): Int? {
+        val n = Words.norm(LocalTools.arabicDigitsToLatin(raw))
         if (!listOf("موقت", "مؤقت", "تايمر", "timer", "منبه بعد").any { it in n }) return null
-        val digit = Regex("(\\d+)").find(n)?.groupValues?.get(1)?.toIntOrNull()
-        val amount = digit ?: wordNumbers.entries.firstOrNull { it.key in n }?.value ?: return null
+
+        // Special whole-phrase fractions for hours
+        if (n.contains("نص ساعه") || n.contains("نصف ساعه")) return 1800
+        if (n.contains("ربع ساعه")) return 900
+        if (n.contains("ساعتين")) return 7200
+        if (n.contains("ثانيتين")) return 2
+        if (n.contains("دقيقتين")) return 120
+
         val unit = when {
             listOf("ساعه", "ساعات", "hour").any { it in n } -> 3600
-            listOf("ثانيه", "ثواني", "second").any { it in n } -> 1
-            else -> 60 // الافتراضي دقائق، هيك الناس بتحكي
+            listOf("ثانيه", "ثواني", "sec", "second").any { it in n } -> 1
+            else -> 60
         }
-        val secs = amount * unit
+        val hasHalf = n.contains("ونص") || n.contains("ونصف")
+
+        // Remove unit words before reading number tokens so "دقيقة" never collides with "واحد".
+        val stripped = n.split(' ').filterNot { it in unitWords }.joinToString(" ")
+
+        // 1. Compound Arabic words (check longest phrases first!)
+        var amount: Int? = null
+        val digit = Regex("(\\d+)").find(stripped)?.groupValues?.get(1)?.toIntOrNull()
+        if (digit != null) {
+            amount = digit
+        } else {
+            val sortedKeys = numberWords.keys.sortedByDescending { it.length }
+            for (k in sortedKeys) {
+                if (Regex("""(^|\s)${Regex.escape(k)}(\s|$)""").containsMatchIn(stripped)) {
+                    amount = numberWords[k]
+                    break
+                }
+            }
+        }
+        // Implicit singular ("مؤقت ساعة", "مؤقت دقيقة ونص", "timer for a minute")
+        if (amount == null) {
+            if (listOf("ساعه", "دقيقه", "ثانيه", "hour", "minute", "second").any { it in n }) {
+                amount = 1
+            } else {
+                return null
+            }
+        }
+        val secs = amount * unit + if (hasHalf) unit / 2 else 0
         return if (secs in 1..86400) secs else null
     }
 

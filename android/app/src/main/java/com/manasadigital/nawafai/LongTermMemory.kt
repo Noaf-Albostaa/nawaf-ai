@@ -29,6 +29,10 @@ class LongTermMemory(
 
         fun storeFile(filesDir: File): File = File(filesDir, "long_term_memory.json")
 
+        // Process-wide lock per canonical file so multiple LongTermMemory instances never overwrite each other.
+        private val fileLocks = java.util.concurrent.ConcurrentHashMap<String, Any>()
+        private fun lockFor(file: File): Any = fileLocks.computeIfAbsent(runCatching { file.canonicalPath }.getOrDefault(file.absolutePath)) { Any() }
+
         fun normalizeArabic(s: String): String = buildString(s.length) {
             for (c in s.lowercase()) {
                 when (c) {
@@ -45,18 +49,16 @@ class LongTermMemory(
     private val notes = ArrayList<MemoryNote>()
     private var loaded = false
 
-    @Synchronized
-    private fun ensureLoaded() {
-        if (loaded) return
-        loaded = true
-        if (!storeFile.exists()) return
+    private fun readFromDiskLocked(): ArrayList<MemoryNote> {
+        val loaded = ArrayList<MemoryNote>()
+        if (!storeFile.exists()) return loaded
         runCatching {
             val arr = JSONArray(storeFile.readText(Charsets.UTF_8))
             for (i in 0 until arr.length()) {
                 val o = arr.getJSONObject(i)
                 val tagsArr = o.optJSONArray("tags")
                 val tags = if (tagsArr == null) emptyList() else (0 until tagsArr.length()).map { tagsArr.getString(it) }
-                notes += MemoryNote(
+                loaded += MemoryNote(
                     id = o.getString("id"),
                     text = o.getString("text"),
                     tags = tags,
@@ -65,25 +67,25 @@ class LongTermMemory(
                 )
             }
         }
-        pruneAndTrimLocked()
+        return loaded
     }
 
-    @Synchronized
-    private fun pruneAndTrimLocked() {
+    private fun pruneAndTrim(list: ArrayList<MemoryNote>): Boolean {
+        val before = list.size
         val cutoff = clock() - YEAR_AGE_MS
-        notes.removeAll { it.createdAtMs < cutoff }
-        if (notes.size > MAX_NOTES) {
-            notes.sortByDescending { it.createdAtMs }
-            while (notes.size > MAX_NOTES) notes.removeAt(notes.lastIndex)
+        list.removeAll { it.createdAtMs < cutoff }
+        if (list.size > MAX_NOTES) {
+            list.sortByDescending { it.createdAtMs }
+            while (list.size > MAX_NOTES) list.removeAt(list.lastIndex)
         }
+        return list.size != before
     }
 
-    @Synchronized
-    private fun persistLocked() {
+    private fun persistListLocked(list: List<MemoryNote>): Boolean = runCatching {
         val parent = storeFile.parentFile
         if (parent != null && !parent.exists()) parent.mkdirs()
         val arr = JSONArray()
-        for (n in notes) {
+        for (n in list) {
             arr.put(
                 JSONObject()
                     .put("id", n.id)
@@ -99,43 +101,46 @@ class LongTermMemory(
             storeFile.writeText(arr.toString(), Charsets.UTF_8)
             tmp.delete()
         }
+        true
+    }.getOrDefault(false)
+
+    fun save(rawText: String, source: String = "manual", tags: List<String> = emptyList()): MemoryNote =
+        synchronized(lockFor(storeFile)) {
+            val list = readFromDiskLocked()
+            val text = rawText.trim().take(MAX_TEXT_CHARS)
+            val normNew = normalizeArabic(text)
+            val existingIdx = list.indexOfFirst { normalizeArabic(it.text) == normNew }
+            val now = clock()
+            val note = MemoryNote(
+                id = if (existingIdx >= 0) list[existingIdx].id else UUID.randomUUID().toString(),
+                text = text,
+                tags = tags.map { it.trim() }.filter { it.isNotEmpty() }.distinct(),
+                source = source,
+                createdAtMs = now,
+            )
+            if (existingIdx >= 0) list[existingIdx] = note else list.add(0, note)
+            pruneAndTrim(list)
+            persistListLocked(list)
+            notes.clear()
+            notes.addAll(list)
+            note
+        }
+
+    fun all(): List<MemoryNote> = synchronized(lockFor(storeFile)) {
+        val list = readFromDiskLocked()
+        val pruned = pruneAndTrim(list)
+        if (pruned) persistListLocked(list)
+        notes.clear()
+        notes.addAll(list)
+        list.sortedByDescending { it.createdAtMs }
     }
 
-    @Synchronized
-    fun save(rawText: String, source: String = "manual", tags: List<String> = emptyList()): MemoryNote {
-        ensureLoaded()
-        val text = rawText.trim().take(MAX_TEXT_CHARS)
-        val normNew = normalizeArabic(text)
-        val existingIdx = notes.indexOfFirst { normalizeArabic(it.text) == normNew }
-        val now = clock()
-        val note = MemoryNote(
-            id = if (existingIdx >= 0) notes[existingIdx].id else UUID.randomUUID().toString(),
-            text = text,
-            tags = tags.map { it.trim() }.filter { it.isNotEmpty() }.distinct(),
-            source = source,
-            createdAtMs = now,
-        )
-        if (existingIdx >= 0) notes[existingIdx] = note else notes.add(0, note)
-        pruneAndTrimLocked()
-        persistLocked()
-        return note
-    }
-
-    @Synchronized
-    fun all(): List<MemoryNote> {
-        ensureLoaded()
-        pruneAndTrimLocked()
-        return notes.sortedByDescending { it.createdAtMs }
-    }
-
-    @Synchronized
     fun search(query: String, limit: Int = 10): List<MemoryNote> {
-        ensureLoaded()
-        pruneAndTrimLocked()
+        val current = all()
         val qNorm = normalizeArabic(query)
-        if (qNorm.isBlank()) return all().take(limit)
+        if (qNorm.isBlank()) return current.take(limit)
         val tokens = qNorm.split(' ').filter { it.length >= 2 }
-        return notes.mapNotNull { note ->
+        return current.mapNotNull { note ->
             val tNorm = normalizeArabic(note.text)
             val tagsNorm = note.tags.map { normalizeArabic(it) }
             var score = 0
@@ -151,21 +156,22 @@ class LongTermMemory(
             .map { it.second }
     }
 
-    @Synchronized
-    fun delete(id: String): Boolean {
-        ensureLoaded()
-        val removed = notes.removeAll { it.id == id }
-        if (removed) persistLocked()
-        return removed
+    fun delete(id: String): Boolean = synchronized(lockFor(storeFile)) {
+        val list = readFromDiskLocked()
+        val removed = list.removeAll { it.id == id }
+        if (removed) {
+            persistListLocked(list)
+            notes.clear()
+            notes.addAll(list)
+        }
+        removed
     }
 
-    @Synchronized
-    fun clear() {
-        loaded = true
+    fun clear(): Boolean = synchronized(lockFor(storeFile)) {
         notes.clear()
         val tmp = File(storeFile.parentFile, "${storeFile.name}.tmp")
         if (tmp.exists()) tmp.delete()
-        if (storeFile.exists()) storeFile.delete()
+        if (!storeFile.exists()) true else storeFile.delete()
     }
 
     @Synchronized

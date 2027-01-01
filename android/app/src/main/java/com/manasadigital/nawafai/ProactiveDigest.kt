@@ -58,7 +58,14 @@ object ProactiveDigest {
     }
 
     /** Builds a concise Arabic morning briefing (~30s spoken, strictly <= 80 words). */
-    fun buildMorningBriefing(entries: List<AlertEntry>, nowMs: Long): String {
+    fun buildMorningBriefing(
+        entries: List<AlertEntry>,
+        nowMs: Long,
+        permissionMissing: Boolean = false,
+    ): String {
+        if (permissionMissing) {
+            return "تعذّرت قراءة التنبيهات لأن صلاحية الوصول للإشعارات غير مفعّلة. فعّلها من الإعدادات إذا أردت ملخص الصباح."
+        }
         val fresh = pruneAndDedupe(entries, nowMs)
         val debits = fresh.filter { it.kind == AlertKind.BANK_DEBIT }
         val bills = fresh.filter { it.kind == AlertKind.BILL }

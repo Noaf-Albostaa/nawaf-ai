@@ -93,6 +93,7 @@ class TextActionActivity : Activity() {
 
         val scam = ScamGuard.analyze(content)
         val badgeColor = when (scam.level) {
+            ScamGuard.Level.UNKNOWN -> NawafPalette.MUTED
             ScamGuard.Level.SAFE -> NawafPalette.INK
             ScamGuard.Level.SUSPICIOUS -> 0xFFB45309.toInt()
             ScamGuard.Level.HIGH_RISK -> NawafPalette.MANASA_RED
@@ -101,7 +102,7 @@ class TextActionActivity : Activity() {
             text = ScamGuard.formatArabicVerdict(scam)
             textSize = 13f
             setTextColor(badgeColor)
-            typeface = NawafType.heading(this@TextActionActivity, extraBold = scam.level != ScamGuard.Level.SAFE)
+            typeface = NawafType.heading(this@TextActionActivity, extraBold = scam.level == ScamGuard.Level.SUSPICIOUS || scam.level == ScamGuard.Level.HIGH_RISK)
             setPadding(dp(10f), dp(8f), dp(10f), dp(8f))
             background = GradientDrawable().apply {
                 cornerRadius = dp(10f).toFloat()

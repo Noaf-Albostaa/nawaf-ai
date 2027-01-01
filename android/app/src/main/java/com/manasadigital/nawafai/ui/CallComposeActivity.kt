@@ -153,7 +153,8 @@ private fun CallComposeScreen(
     LaunchedEffect(Unit) {
         while (true) {
             delay(1000L)
-            seconds++
+            // Only advance timer while a live session is genuinely active.
+            if (AgentService.instance?.sessionOn == true) seconds++
         }
     }
 

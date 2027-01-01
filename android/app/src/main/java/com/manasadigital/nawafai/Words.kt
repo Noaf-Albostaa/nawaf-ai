@@ -23,16 +23,35 @@ object Words {
     private val yes = setOf("yes", "yeah", "yep", "yup", "ok", "okay", "sure", "do it", "go", "go ahead", "confirm",
         "approve", "install", "send", "send it", "اه", "ايوه", "ايوا", "نعم", "اكيد", "تمام", "ماشي", "يلا", "موافق",
         "ابعث", "ابعت", "ارسل", "اوكي", "طبعا", "ثبت", "ثبتها", "نزل", "نزلها")
-    private val no = setOf("no", "nope", "don't", "dont", "cancel", "stop", "abort", "skip", "nevermind", "never mind",
-        "لا", "لاء", "بلاش", "الغي", "الغاء", "كنسل", "الغيها", "كنسلها", "وقف", "اترك", "اتركها")
+    private val no = setOf("no", "nope", "don't", "dont", "not", "never", "cancel", "stop", "abort", "skip", "nevermind", "never mind",
+        "لا", "لاء", "مش", "مو", "ما", "بلاش", "الغي", "الغاء", "كنسل", "الغيها", "كنسلها", "وقف", "اترك", "اتركها")
+    private val hesitateOrDelay = setOf("wait", "hold", "later", "maybe", "but",
+        "استني", "استنى", "اصبر", "شوي", "بس", "لحظه", "بعدين", "دقيقه", "خليك", "مو متاكد", "مش متاكد")
+    private val questionStarts = setOf("is", "are", "should", "shall", "can", "could", "will", "would", "do", "did",
+        "هل", "شو", "ايش", "ليش", "كيف", "متي", "وين", "يعني")
 
-    /** true, false, or null when the reply is neither (e.g. a new question or instruction). */
+    /**
+     * true, false, or null when the reply is ambiguous/question/delayed.
+     * Rules (strict safety order):
+     * 1. Questions ("هل أرسل؟", "should I send?") -> null (clarify, never approve)
+     * 2. Negation anywhere ("مش موافق", "مو موافق", "لا ترسل", "موافق بس لا تبعت") -> false
+     * 3. Delay / hesitation ("تمام بس استنى", "wait") -> null
+     * 4. Explicit affirmative -> true
+     */
     fun yesNo(text: String): Boolean? {
-        val t = norm(text)
+        val raw = text.trim()
+        if (raw.isEmpty()) return null
+        val t = norm(raw)
         if (t.isEmpty()) return null
         val words = t.split(' ')
-        // Negative / cancel wins if present anywhere ("cancel no", "لا لا كنسل على الموضوع").
-        if (t in no || no.any { t.startsWith("$it ") } || words.any { it in no }) return false
+        // Negation ALWAYS wins immediately (even if a question mark is present alongside "لا").
+        if (t in no || no.any { t.startsWith("$it ") } || words.any { it in no } ||
+            t.contains("مش موافق") || t.contains("مو موافق") || t.contains("لا ترسل") || t.contains("لا تبعت") || t.contains("لا تبعث")
+        ) return false
+        // Questions never grant consent.
+        if (raw.contains('?') || raw.contains('؟') || words.firstOrNull() in questionStarts) return null
+        // Hesitation / condition / delay ("تمام بس استنى") never grants consent.
+        if (words.any { it in hesitateOrDelay } || hesitateOrDelay.any { t.contains(" $it ") }) return null
         if (t in yes || yes.any { t.startsWith("$it ") } || words.any { it in yes }) return true
         return null
     }
@@ -45,14 +64,15 @@ object Words {
         "احذف", "احذفها", "امسح", "امسحها", "حذف", "ارسال", "كمل"
     )
 
-    /** Strict spoken confirmation for Live mode (negative always wins; accepts short natural confirmations like "اه احذفها" or "yes send it"). */
+    /** Strict spoken confirmation for Live mode (negation, questions, and delay never approve). */
     fun strictSpokenConfirm(text: String): Boolean? {
+        val verdict = yesNo(text)
+        if (verdict == false) return false
+        if (verdict == null) return null
         val t = norm(text)
-        if (t.isEmpty()) return null
-        if (yesNo(t) == false) return false
         if (t in strictYes) return true
         val parts = t.split(' ')
-        if (parts.size <= 4 && parts.firstOrNull() in strictYes) return true
+        if (parts.size <= 3 && parts.firstOrNull() in strictYes) return true
         return null
     }
 

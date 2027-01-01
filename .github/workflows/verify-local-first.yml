@@ -1,0 +1,94 @@
+name: Verify Local-First Branch
+
+on:
+  push:
+    branches: [feat/local-first-core]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout feat/local-first-core
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify local intent model and public skills library
+        run: |
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/src/main/assets/local_intent_model.json";
+            const m = JSON.parse(fs.readFileSync(p, "utf8"));
+            if (!m.labels?.length || !m.vocab?.length || !m.weights?.length) {
+              throw new Error("Invalid local_intent_model.json structure");
+            }
+            if ((m.evaluation?.heldOutAccuracy ?? 0) < 0.80) {
+              throw new Error("Model held-out accuracy below 0.80: " + m.evaluation?.heldOutAccuracy);
+            }
+            console.log("Model OK:", m.version, "labels=", m.labels.length, "vocab=", m.vocab.length, "acc=", m.evaluation.heldOutAccuracy);
+          '
+          node tools/validate_skills.mjs android/app/src/main/assets/public_skills.json
+          if node tools/validate_skills.mjs tools/fixtures/malicious_skill.json; then
+            echo "::error::Malicious skill fixture was unexpectedly accepted"
+            exit 1
+          else
+            echo "Negative fixture correctly rejected."
+          fi
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+
+      - name: Run Unit Tests, Lint Debug, and Assemble Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          set +e
+          ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon > gradle.log 2>&1
+          RC=$?
+          cat gradle.log
+          if [ $RC -ne 0 ]; then
+            ERR=$(grep -E "e: |ERROR:|FAILURE:|What went wrong:|Could not|Execution failed|FAILED|AssertionError|expected:|but was:" gradle.log | head -n 30 | tr '\n' ' ')
+            echo "::error::Gradle failed ($RC): ${ERR:0:1400}"
+            exit $RC
+          fi
+
+      - name: Upload Unit Test Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-results
+          path: |
+            android/app/build/reports/tests/testDebugUnitTest/
+            android/app/build/test-results/testDebugUnitTest/
+
+      - name: Upload Android Lint Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-debug-report
+          path: |
+            android/app/build/reports/lint-results-debug.html
+            android/app/build/reports/lint-results-debug.xml
+
+      - name: Upload Debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nawaf-ai-local-first-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk

@@ -45,15 +45,15 @@ class ShareComposeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val action = intent?.action.orEmpty()
-        if (action == Intent.ACTION_PROCESS_TEXT) {
-            val selected = intent?.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()?.trim().orEmpty()
-            if (selected.isNotEmpty()) dispatchPrompt(selected, "explain")
-            finish()
-            return
-        }
+        // Never auto-dispatch PROCESS_TEXT silently — always show preview card first!
+        val isProcessText = action == Intent.ACTION_PROCESS_TEXT
         val mime = intent?.type.orEmpty().lowercase()
         val isMedia = mime.startsWith("audio/") || mime.startsWith("video/")
-        val sharedText = intent?.getStringExtra(Intent.EXTRA_TEXT)?.trim().orEmpty()
+        val sharedText = (if (isProcessText) {
+            intent?.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()
+        } else {
+            intent?.getStringExtra(Intent.EXTRA_TEXT)
+        })?.trim().orEmpty()
         val subject = intent?.getStringExtra(Intent.EXTRA_SUBJECT)?.trim().orEmpty()
         val streamUri: Uri? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             intent?.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
