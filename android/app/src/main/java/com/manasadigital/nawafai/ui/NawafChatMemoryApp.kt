@@ -71,6 +71,7 @@ import com.manasadigital.nawafai.SkillEngine
 import com.manasadigital.nawafai.core.AssistantOrchestrator
 import com.manasadigital.nawafai.core.ChatMessage
 import com.manasadigital.nawafai.core.Conversation
+import com.manasadigital.nawafai.core.LocalModelManager
 import com.manasadigital.nawafai.core.MemoryFact
 import com.manasadigital.nawafai.core.MemoryKind
 import com.manasadigital.nawafai.core.MessageRole
@@ -923,7 +924,16 @@ private fun SettingsV2Tab(
     SoftCard {
         Text("الإدارة والمزوّدون", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(6.dp))
-        Text("تشغيل نموذج محلي إضافي (اختياري / تجريبي): غير مضمّن في هذه النسخة للحفاظ على صغر التطبيق.", style = MaterialTheme.typography.bodyMedium)
+        Text("نماذج محلية اختيارية (Apache-2.0 — عند الطلب فقط):", style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(4.dp))
+        LocalModelManager.catalog.forEach { spec ->
+            val st = LocalModelManager.stateOf(spec, ctx.filesDir)
+            Text(
+                "• ${spec.titleAr} (~${spec.approxSizeMb} MB): ${st.labelAr}",
+                style = MaterialTheme.typography.bodyMedium,
+                fontSize = 12.sp,
+            )
+        }
         Spacer(Modifier.height(8.dp))
         if (execMode != ExecutionMode.LOCAL_ONLY) {
             Button(

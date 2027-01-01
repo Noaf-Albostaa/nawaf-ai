@@ -1,0 +1,10 @@
+# Curated baseline profile for noaf.ai hot startup, chat, memory, and local AI paths.
+# Helps ART pre-compile startup classes ahead-of-time (AOT) on install.
+HSPLcom/manasadigital/nawafai/ui/NawafComposeActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/manasadigital/nawafai/ui/NawafChatMemoryAppKt;->NawafChatMemoryRoot(Landroidx/compose/runtime/Composer;I)V
+HSPLcom/manasadigital/nawafai/core/PersistentChatMemoryStore;->listConversations(ZLjava/lang/String;)Ljava/util/List;
+HSPLcom/manasadigital/nawafai/core/PersistentChatMemoryStore;->listFacts(Lcom/manasadigital/nawafai/core/MemoryKind;ZLjava/lang/String;)Ljava/util/List;
+HSPLcom/manasadigital/nawafai/core/ContextBuilder;->build(Lcom/manasadigital/nawafai/core/ChatMemoryStore;Lcom/manasadigital/nawafai/core/Conversation;Ljava/lang/String;IIZ)Lcom/manasadigital/nawafai/core/ContextBuilder$BuiltContext;
+HSPLcom/manasadigital/nawafai/LocalIntentModel;->predict(Ljava/lang/String;)Lcom/manasadigital/nawafai/LocalIntentModel$Prediction;
+HSPLcom/manasadigital/nawafai/NawafOffline;->parseTimerSeconds(Ljava/lang/String;)Ljava/lang/Integer;
+HSPLcom/manasadigital/nawafai/Prefs;-><init>(Landroid/content/Context;)V
