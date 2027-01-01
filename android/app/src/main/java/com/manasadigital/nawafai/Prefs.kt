@@ -54,6 +54,11 @@ class Prefs(context: Context) {
         set(v) = put("provider", v)
 
     /** Automatic backup failover for turn-based providers: "auto" | "off" | provider id. */
+    /** Whether saved memories are retrieved and used in chat context. Does NOT delete saved memories when false. */
+    var memoryEnabled: Boolean
+        get() = bool("memory_enabled_v2", true)
+        set(v) = put("memory_enabled_v2", v)
+
     /** Whether a text command may open the mic automatically. Always false unless user explicitly taps Talk. */
     var shareProfileWithCloud: Boolean
         get() = bool("share_profile_cloud", false)

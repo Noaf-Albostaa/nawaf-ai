@@ -2,7 +2,7 @@ name: Verify Local-First Branch
 
 on:
   push:
-    branches: [feat/local-first-core]
+    branches: [feat/local-first-core, feat/chat-memory-core]
   workflow_dispatch:
 
 permissions:
