@@ -3,6 +3,7 @@ package com.manasadigital.nawafai.ocr
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
+import java.nio.file.Files
 
 class LocalOcrEngineTest {
 
@@ -34,7 +35,7 @@ class LocalOcrEngineTest {
 
     @Test
     fun reportsMissingWeightsHonestly() {
-        val tempDir = createTempDir("nawaf_ocr_test")
+        val tempDir = Files.createTempDirectory("nawaf_ocr_test").toFile()
         try {
             assertEquals(LocalOcrEngine.Status.WEIGHTS_NOT_INSTALLED, LocalOcrEngine.checkStatus(tempDir))
         } finally {

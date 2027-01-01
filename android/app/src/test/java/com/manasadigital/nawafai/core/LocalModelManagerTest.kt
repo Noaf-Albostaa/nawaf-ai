@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.nio.file.Files
 
 class LocalModelManagerTest {
 
@@ -16,7 +17,7 @@ class LocalModelManagerTest {
 
     @Test
     fun detectsInsufficientSpaceAndVerifiesSha256() {
-        val dir = createTempDir("nawaf_model_mgr")
+        val dir = Files.createTempDirectory("nawaf_model_mgr").toFile()
         try {
             val llm = LocalModelManager.catalog.first { it.id == "gemma_4_e2b_litert" }
             assertEquals(
