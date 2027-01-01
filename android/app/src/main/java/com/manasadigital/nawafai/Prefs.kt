@@ -28,18 +28,11 @@ class Prefs(context: Context) {
     private fun long(name: String, default: Long) = sp.getLong(name, default)
     private fun put(name: String, value: Long) = sp.edit().putLong(name, value).apply()
 
-    // ---- Active Execution Mode (Local-First by default for fresh installs!) ----
+    // ---- Active Execution Mode (Cloud/API ready by default; no forced LOCAL_ONLY blocker) ----
     var executionMode: ExecutionMode
         get() {
             val saved = sp.getString("execution_mode", null)
-            if (saved != null) return ExecutionMode.fromId(saved)
-            // Preserve existing upgraded users who already configured a cloud key without auto-starting cloud sessions.
-            val hasAnySavedKey = !sp.getString("gmk", null).isNullOrBlank() ||
-                !sp.getString("dsk", null).isNullOrBlank() ||
-                !sp.getString("oak", null).isNullOrBlank() ||
-                !sp.getString("ork", null).isNullOrBlank() ||
-                !sp.getString("cg_at", null).isNullOrBlank()
-            return if (hasAnySavedKey) ExecutionMode.CLOUD_TEXT_ONLY else ExecutionMode.LOCAL_ONLY
+            return if (saved != null) ExecutionMode.fromId(saved) else ExecutionMode.CLOUD_VISION
         }
         set(v) {
             put("execution_mode", v.id)

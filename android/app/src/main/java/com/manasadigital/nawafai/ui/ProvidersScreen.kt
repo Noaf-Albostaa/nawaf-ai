@@ -51,8 +51,11 @@ fun ProvidersScreen(onBack: () -> Unit) {
             SimpleProvider("gemini_live", "Gemini Live", "صوت ورؤية حية · مجاني بمفتاح Google", "AIza..."),
             SimpleProvider("gemini_flash", "Gemini Flash", "سريع للصور والأوامر · مجاني", "AIza..."),
             SimpleProvider("openai_realtime", "OpenAI Realtime", "صوت مباشر 24kHz", "sk-..."),
+            SimpleProvider("chatgpt", "ChatGPT", "تسجيل دخول حساب OpenAI", ""),
             SimpleProvider("deepseek", "DeepSeek Flash", "رخيص جداً وسريع", "sk-..."),
             SimpleProvider("openrouter", "OpenRouter", "أكثر من 100 موديل بمفتاح واحد", "sk-or-v1-..."),
+            SimpleProvider("claude", "Claude", "عبر الجسر المحلي", "http://127.0.0.1:8765"),
+            SimpleProvider("skydive", "Skydive", "تحكم فيديو مباشر WebRTC", ""),
         )
     }
 
@@ -64,6 +67,7 @@ fun ProvidersScreen(onBack: () -> Unit) {
             "openai_realtime" -> prefs.openaiKey = v
             "deepseek" -> prefs.deepseekKey = v
             "openrouter" -> prefs.openrouterKey = v
+            "claude" -> prefs.bridgeUrl = v.orEmpty()
         }
     }
 
