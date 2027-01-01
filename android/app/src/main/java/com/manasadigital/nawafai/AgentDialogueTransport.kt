@@ -81,7 +81,8 @@ class AgentDialogueTransport(
 
     suspend fun fetchMessages(sessionId: String): Result<List<AgentDialogueProtocol.DialogueMessage>> = withContext(Dispatchers.IO) {
         if (!isConfigured) return@withContext Result.Err(ErrorCode.NOT_CONFIGURED, "لم يتم ضبط مفاتيح Supabase المجانية بعد")
-        val req = reqBuilder("dialogue_messages?session_id=eq.$sessionId&order=round.asc,created_at.asc").get().build()
+        val encodedId = java.net.URLEncoder.encode(sessionId, "UTF-8")
+        val req = reqBuilder("dialogue_messages?session_id=eq.$encodedId&order=round.asc,created_at.asc").get().build()
         try {
             Http.cloud.newCall(req).execute().use { res ->
                 when {

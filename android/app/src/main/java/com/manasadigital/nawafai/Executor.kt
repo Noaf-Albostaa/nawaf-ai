@@ -93,7 +93,12 @@ class Executor(private val svc: AgentService) {
         "timer" -> Teleport.setTimer(svc, cmd.nums.firstOrNull() ?: 60, cmd.text)
         "alarm" -> Teleport.setAlarm(svc, cmd.nums.getOrNull(0) ?: 7, cmd.nums.getOrNull(1) ?: 0, cmd.text)
         "url" -> runCatching {
-            svc.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(cmd.text)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            val uri = Uri.parse(cmd.text.orEmpty().trim())
+            val scheme = uri.scheme?.lowercase().orEmpty()
+            if (scheme != "https" && scheme != "http") {
+                return Outcome(false, "blocked unsupported link scheme")
+            }
+            svc.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             Outcome(true, "opened link")
         }.getOrElse { Outcome(false, "could not open the link") }
         else -> Outcome(false, "unknown command")

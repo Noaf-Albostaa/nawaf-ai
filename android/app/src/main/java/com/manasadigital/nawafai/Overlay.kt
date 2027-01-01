@@ -1262,7 +1262,7 @@ class Overlay(private val svc: AgentService) {
                         removeCallbacks(longPress)
                         pillParams?.let {
                             it.y = (startY + (e.rawY - downY)).toInt()
-                            wm.updateViewLayout(this, it)
+                            runCatching { wm.updateViewLayout(this, it) }
                             canvasView.invalidate()
                         }
                     }

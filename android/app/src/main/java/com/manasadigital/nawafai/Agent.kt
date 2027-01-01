@@ -1018,11 +1018,11 @@ class Agent(private val svc: AgentService) {
 
         val lines = Channel<String>(Channel.UNLIMITED)
         var tFirstText = 0L
-        val longTermBlock = LongTermMemory(LongTermMemory.storeFile(svc.filesDir)).promptBlock(task.text)
-        val combinedMemory = listOf(conversation.promptBlock(), longTermBlock)
-            .filter { it.isNotBlank() }
-            .joinToString("\n\n")
         val producer = launch(Dispatchers.IO) {
+            val longTermBlock = LongTermMemory(LongTermMemory.storeFile(svc.filesDir)).promptBlock(task.text)
+            val combinedMemory = listOf(conversation.promptBlock(), longTermBlock)
+                .filter { it.isNotBlank() }
+                .joinToString("\n\n")
             val splitter = LineSplitter()
             try {
                 p.stream(Turn(task.id, Prompt.systemPrompt(prefs.provider, prefs.languageMode, prefs.yoloMode) + "\n" + NawafProfileStore.load(svc).promptLine(), Prompt.turn(task, obs, n, appNote, combinedMemory), obs.image, thinking = useThinking)) { chunk ->

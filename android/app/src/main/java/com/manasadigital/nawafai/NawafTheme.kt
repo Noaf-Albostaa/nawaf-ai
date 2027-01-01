@@ -105,9 +105,7 @@ object NawafType {
     }
 
     fun heading(ctx: Context, extraBold: Boolean = true): android.graphics.Typeface {
-        if (extraBold) {
-            return cairoExtraBold ?: loadFont(ctx, "cairo_extrabold", android.graphics.Typeface.BOLD).also { cairoExtraBold = it }
-        }
+        // Both weights share the single bundled Cairo font to avoid duplicating 585 KB in the APK.
         return cairoBold ?: loadFont(ctx, "cairo_bold", android.graphics.Typeface.BOLD).also { cairoBold = it }
     }
 

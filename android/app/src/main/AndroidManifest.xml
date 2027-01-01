@@ -39,7 +39,7 @@
         </activity>
 
         <!-- شاشة Nawaf AI الأصلية: إعدادات متقدمة ومزوّدون -->
-        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+        <activity android:name=".MainActivity" android:exported="false" android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize"/>
 
         <!-- نواف AI: مقابلة التعارف بأول تثبيت -->
