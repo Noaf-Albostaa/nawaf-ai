@@ -1536,11 +1536,8 @@ class MainActivity : Activity() {
 
     private fun renderFollowBanner(sessionActive: Boolean) {
         followBannerBox.removeAllViews()
-        if (sessionActive || prefs.dismissedFollowBanner) {
-            followBannerBox.visibility = View.GONE
-            return
-        }
-        followBannerBox.visibility = View.VISIBLE
+        followBannerBox.visibility = View.GONE
+        return
         val banner = card().apply {
             val header = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.HORIZONTAL

@@ -9,8 +9,8 @@
     <string name="status_active">نشط</string>
     <string name="status_ready">جاهز</string>
     <string name="status_setup">إعداد</string>
-    <string name="hero_headline_ready">جاهز متى ما أردت</string>
-    <string name="hero_headline_active">نواف إي آي يعمل الآن</string>
+    <string name="hero_headline_ready">كيف أساعدك اليوم؟</string>
+    <string name="hero_headline_active">noaf.ai يستمع إليك</string>
     <string name="action_done">تم</string>
 
     <!-- Hero & Quick Run -->
@@ -447,7 +447,7 @@
     <string name="sheet_use">استخدم %1$s</string>
     <string name="section_about">عن التطبيق</string>
     <string name="about_title">عن نواف إي آي</string>
-    <string name="about_row_sub">Manasa Digital · manasadigital.com</string>
+    <string name="about_row_sub">تطوير نواف البوسطة · manasadigital.com</string>
     <string name="about_creator_label">تطوير</string>
     <string name="about_creator_name">نواف البوسطة</string>
     <string name="about_creator_handle">@Noaf-Albostaa</string>

@@ -286,84 +286,42 @@ internal object NawafGliderPainter {
         fun x(f: Float) = left + size * f
         fun y(f: Float) = top + size * f
 
-        // Soft drop shadow under the origami glider
+        // Manasa Digital noaf.ai mark: crisp #E31E24 rounded tile + white geometric N + #FDECEC spark
         paint.shader = null
-        paint.color = if (outlined) 0x1E0C1E38 else 0x360C1E38
-        path.reset()
-        path.moveTo(x(0.10f), y(0.47f))
-        path.lineTo(x(0.92f), y(0.76f))
-        path.lineTo(x(0.43f), y(0.88f))
-        path.close()
-        canvas.drawPath(path, paint)
+        paint.style = Paint.Style.FILL
+        paint.color = NawafPalette.MANASA_RED
+        val r = size * 0.24f
+        canvas.drawRoundRect(left + size * 0.04f, top + size * 0.04f, left + size * 0.96f, top + size * 0.96f, r, r, paint)
 
-        // A shader draws with the alpha of the paint color, so the wings need an opaque color again.
+        // Geometric white N
         paint.color = Color.WHITE
-        // Vibrant warm amber-to-coral under-wing keel (prominently visible like AppIcon-1024.png)
-        paint.shader = LinearGradient(
-            x(0.26f), y(0.56f), x(0.90f), y(0.80f),
-            0xFFFFAD33.toInt(), 0xFFF25A3B.toInt(), Shader.TileMode.CLAMP,
-        )
         path.reset()
-        path.moveTo(x(0.26f), y(0.54f))
-        path.lineTo(x(0.90f), y(0.72f))
-        path.lineTo(x(0.44f), y(0.84f))
-        path.lineTo(x(0.31f), y(0.74f))
+        path.moveTo(x(0.28f), y(0.72f))
+        path.lineTo(x(0.28f), y(0.28f))
+        path.lineTo(x(0.39f), y(0.28f))
+        path.lineTo(x(0.61f), y(0.58f))
+        path.lineTo(x(0.61f), y(0.28f))
+        path.lineTo(x(0.72f), y(0.28f))
+        path.lineTo(x(0.72f), y(0.72f))
+        path.lineTo(x(0.61f), y(0.72f))
+        path.lineTo(x(0.39f), y(0.42f))
+        path.lineTo(x(0.39f), y(0.72f))
         path.close()
         canvas.drawPath(path, paint)
 
-        // Upper folded bright origami wing
-        paint.shader = LinearGradient(
-            x(0.48f), y(0.14f), x(0.93f), y(0.71f),
-            Color.WHITE, 0xFFECF6FF.toInt(), Shader.TileMode.CLAMP,
-        )
+        // Soft pink 4-point spark accent
+        paint.color = NawafPalette.SOFT_PINK
         path.reset()
-        path.moveTo(x(0.48f), y(0.14f))
-        path.lineTo(x(0.93f), y(0.71f))
-        path.lineTo(x(0.40f), y(0.46f))
+        path.moveTo(x(0.79f), y(0.18f))
+        path.lineTo(x(0.815f), y(0.235f))
+        path.lineTo(x(0.87f), y(0.26f))
+        path.lineTo(x(0.815f), y(0.285f))
+        path.lineTo(x(0.79f), y(0.34f))
+        path.lineTo(x(0.765f), y(0.285f))
+        path.lineTo(x(0.71f), y(0.26f))
+        path.lineTo(x(0.765f), y(0.235f))
         path.close()
         canvas.drawPath(path, paint)
-
-        // Center origami fold shadow
-        paint.shader = LinearGradient(
-            x(0.40f), y(0.46f), x(0.93f), y(0.71f),
-            0xFFB6D9F8.toInt(), 0xFF8CBCEB.toInt(), Shader.TileMode.CLAMP,
-        )
-        path.reset()
-        path.moveTo(x(0.40f), y(0.46f))
-        path.lineTo(x(0.93f), y(0.71f))
-        path.lineTo(x(0.30f), y(0.59f))
-        path.close()
-        canvas.drawPath(path, paint)
-
-        // Front pure crisp white folded wing
-        paint.shader = LinearGradient(
-            x(0.07f), y(0.41f), x(0.93f), y(0.71f),
-            Color.WHITE, 0xFFF3F9FF.toInt(), Shader.TileMode.CLAMP,
-        )
-        path.reset()
-        path.moveTo(x(0.07f), y(0.41f))
-        path.lineTo(x(0.36f), y(0.36f))
-        path.lineTo(x(0.93f), y(0.71f))
-        path.lineTo(x(0.22f), y(0.55f))
-        path.close()
-        canvas.drawPath(path, paint)
-        paint.shader = null
-
-        if (outlined) {
-            edgePaint.color = 0x520C1E38
-            edgePaint.strokeWidth = (size * 0.036f).coerceAtLeast(1.3f)
-            path.reset()
-            path.moveTo(x(0.07f), y(0.41f))
-            path.lineTo(x(0.36f), y(0.36f))
-            path.lineTo(x(0.48f), y(0.14f))
-            path.lineTo(x(0.93f), y(0.71f))
-            path.lineTo(x(0.44f), y(0.84f))
-            path.lineTo(x(0.31f), y(0.74f))
-            path.lineTo(x(0.28f), y(0.57f))
-            path.lineTo(x(0.22f), y(0.55f))
-            path.close()
-            canvas.drawPath(path, edgePaint)
-        }
     }
 }
 
@@ -498,115 +456,51 @@ class NawafCloudView(context: Context) : View(context) {
         val cx = w / 2f
         val cy = h / 2f
         val wave = sin(phase.toDouble()).toFloat()
-        val d = resources.displayMetrics.density
-        val bobY = wave * 2.8f * d
-        val breathScale = if (live) 1.0f + 0.032f * wave else 1.0f + 0.012f * wave
+        val breathScale = if (live) 1.0f + 0.045f * wave else 1.0f + 0.015f * wave
 
         val rootSave = canvas.save()
-        canvas.translate(0f, bobY)
         canvas.scale(breathScale, breathScale, cx, cy)
-        val left = cx - side / 2f
-        val top = cy - side / 2f
 
-        // Soft colored ambient halo beneath the cloud
-        val haloColor = when {
-            alert -> 0x48D93F41
-            live -> 0x480D9488
-            else -> 0x45218DFA
-        }
-        glowPaint.shader = RadialGradient(
-            cx, cy + side * 0.08f, side * 0.62f,
-            intArrayOf(haloColor, 0x00218DFA), null, Shader.TileMode.CLAMP,
-        )
-        canvas.drawCircle(cx, cy + side * 0.08f, side * 0.62f, glowPaint)
+        // Outer soft Manasa pink halo ring (#FDECEC)
+        glowPaint.shader = null
+        glowPaint.color = NawafPalette.SOFT_PINK
+        canvas.drawCircle(cx, cy, side * 0.50f, glowPaint)
 
-        buildCloudPath(cx, cy, side)
-
-        // Clipped multi-layer iridescent glass cloud fill
-        val save = canvas.save()
-        canvas.clipPath(cloudPath)
-
-        val baseColors = when {
-            alert -> intArrayOf(NawafPalette.SUN_GOLD, NawafPalette.CORAL, NawafPalette.CORAL_DEEP)
-            live -> intArrayOf(0xFF4CEBD6.toInt(), NawafPalette.SEA_LIGHT, NawafPalette.SKY_BLUE, NawafPalette.SUN_GOLD)
-            else -> intArrayOf(0xFF62D8FF.toInt(), NawafPalette.SKY_BLUE, NawafPalette.SKY_DEEP, 0xFFFCAB70.toInt())
-        }
-        fillPaint.shader = LinearGradient(left, top, left + side, top + side, baseColors, null, Shader.TileMode.CLAMP)
-        canvas.drawRect(left, top, left + side, top + side, fillPaint)
-
-        // Top warm sunlit golden halo (honoring AppIcon zenith)
-        fillPaint.shader = RadialGradient(
-            left + side * (0.50f + wave * 0.05f), top + side * 0.10f, side * 0.46f,
-            intArrayOf(0xB8FFE4AD.toInt(), 0x00FFE4AD), null, Shader.TileMode.CLAMP,
-        )
-        canvas.drawRect(left, top, left + side, top + side, fillPaint)
-
-        // Moving bright sky-cyan internal bloom
-        fillPaint.shader = RadialGradient(
-            left + side * (0.28f + wave * 0.10f), top + side * 0.42f, side * 0.50f,
-            intArrayOf(if (alert) 0x44FFF2CC else 0xD46BE8FF.toInt(), 0x006BE8FF), null, Shader.TileMode.CLAMP,
-        )
-        canvas.drawRect(left, top, left + side, top + side, fillPaint)
-
-        // Warm coral-amber sunset shimmer on lower right
-        fillPaint.shader = RadialGradient(
-            left + side * 0.78f, top + side * 0.86f, side * 0.42f,
-            intArrayOf(if (alert) 0xD8F0654A.toInt() else 0x9EF0654A.toInt(), 0x00F0654A), null, Shader.TileMode.CLAMP,
-        )
-        canvas.drawRect(left, top, left + side, top + side, fillPaint)
-
-        // Glossy top-left white specular highlight
-        fillPaint.shader = RadialGradient(
-            left + side * (0.31f + wave * 0.03f), top + side * 0.16f, side * 0.21f,
-            intArrayOf(0xD8FFFFFF.toInt(), 0x44FFFFFF, 0x00FFFFFF), null, Shader.TileMode.CLAMP,
-        )
-        canvas.drawRect(left, top, left + side, top + side, fillPaint)
-
-        // Subtle lower-right glass caustic
-        fillPaint.shader = RadialGradient(
-            left + side * 0.79f, top + side * 0.75f, side * 0.13f,
-            intArrayOf(0x8EFFFFFF.toInt(), 0x00FFFFFF), null, Shader.TileMode.CLAMP,
-        )
-        canvas.drawRect(left, top, left + side, top + side, fillPaint)
-
-        // Soft blown-glass frosted inner rim (flush with edge, zero detached ring)
+        // Subtle crisp outline ring
         strokePaint.shader = null
-        strokePaint.color = 0x80FFFFFF.toInt()
-        strokePaint.strokeWidth = side * 0.085f
-        canvas.drawPath(cloudPath, strokePaint)
+        strokePaint.color = if (alert) NawafPalette.MANASA_RED else 0x28E31E24
+        strokePaint.strokeWidth = (side * 0.022f).coerceAtLeast(2f)
+        canvas.drawCircle(cx, cy, side * 0.49f, strokePaint)
 
-        strokePaint.color = 0xE6FFFFFF.toInt()
-        strokePaint.strokeWidth = side * 0.026f
-        canvas.drawPath(cloudPath, strokePaint)
+        // Core bold Manasa circle (#E31E24 when ready/alert, #111111 when live)
+        fillPaint.shader = null
+        fillPaint.color = when {
+            alert -> NawafPalette.MANASA_RED_DARK
+            live -> NawafPalette.INK
+            else -> NawafPalette.MANASA_RED
+        }
+        canvas.drawCircle(cx, cy, side * 0.37f, fillPaint)
 
-        canvas.restoreToCount(save)
-
-        // Delicate specular sky-glass edge flush on the cloud silhouette
-        strokePaint.color = if (alert) 0x3AD93F41 else 0x38218DFA
-        strokePaint.strokeWidth = (side * 0.006f).coerceAtLeast(1.2f)
-        canvas.drawPath(cloudPath, strokePaint)
-
-        // Foreground icon inside the cloud
+        // Foreground emblem
         if (alert) {
-            symbolPaint.strokeWidth = side * 0.075f
-            symbolPaint.style = Paint.Style.STROKE
-            canvas.drawLine(cx, cy - side * 0.17f, cx, cy + side * 0.05f, symbolPaint)
-            symbolPaint.style = Paint.Style.FILL
-            canvas.drawCircle(cx, cy + side * 0.165f, side * 0.044f, symbolPaint)
-        } else if (live) {
-            // Crisp 3-bar live voice waveform
-            symbolPaint.style = Paint.Style.STROKE
             symbolPaint.strokeWidth = side * 0.068f
-            val h1 = side * (0.11f + 0.04f * sin((phase * 2f).toDouble()).toFloat())
-            val h2 = side * (0.20f + 0.05f * cos((phase * 2.4f).toDouble()).toFloat())
-            val h3 = side * (0.12f - 0.04f * sin((phase * 1.8f).toDouble()).toFloat())
-            val dx = side * 0.13f
+            symbolPaint.style = Paint.Style.STROKE
+            canvas.drawLine(cx, cy - side * 0.14f, cx, cy + side * 0.04f, symbolPaint)
+            symbolPaint.style = Paint.Style.FILL
+            canvas.drawCircle(cx, cy + side * 0.135f, side * 0.036f, symbolPaint)
+        } else if (live) {
+            symbolPaint.style = Paint.Style.STROKE
+            symbolPaint.strokeWidth = side * 0.06f
+            val h1 = side * (0.09f + 0.035f * sin((phase * 2f).toDouble()).toFloat())
+            val h2 = side * (0.16f + 0.045f * cos((phase * 2.4f).toDouble()).toFloat())
+            val h3 = side * (0.10f - 0.035f * sin((phase * 1.8f).toDouble()).toFloat())
+            val dx = side * 0.115f
             canvas.drawLine(cx - dx, cy - h1, cx - dx, cy + h1, symbolPaint)
             canvas.drawLine(cx, cy - h2, cx, cy + h2, symbolPaint)
             canvas.drawLine(cx + dx, cy - h3, cx + dx, cy + h3, symbolPaint)
         } else {
-            val gliderSize = side * 0.60f
-            NawafGliderPainter.draw(canvas, cx - gliderSize / 2f - side * 0.01f, cy - gliderSize / 2f + side * 0.01f, gliderSize, outlined = false)
+            val markSize = side * 0.46f
+            NawafGliderPainter.draw(canvas, cx - markSize / 2f, cy - markSize / 2f, markSize, outlined = false)
         }
         canvas.restoreToCount(rootSave)
     }
