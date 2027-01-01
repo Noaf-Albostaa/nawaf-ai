@@ -46,7 +46,7 @@ class AgentDialogueActivity : Activity() {
     private var muted = false
     private var activeSession: AgentDialogueProtocol.DialogueSession? = null
     private var dialogueJob: Job? = null
-    private var currentTab = "friends" // "friends" | "live" | "privacy" | "history" | "settings"
+    private var currentTab = "friends" // "friends" | "live" | "privacy" | "history"
 
     private lateinit var contentContainer: LinearLayout
     private lateinit var tabBar: LinearLayout
@@ -118,7 +118,6 @@ class AgentDialogueActivity : Activity() {
             "live" -> renderLiveTab()
             "privacy" -> renderPrivacyTab()
             "history" -> renderHistoryTab()
-            "settings" -> renderSettingsTab()
         }
     }
 
@@ -129,7 +128,6 @@ class AgentDialogueActivity : Activity() {
             "live" to "الحوار",
             "privacy" to "الخصوصية",
             "history" to "السجل",
-            "settings" to "الربط",
         )
         tabs.forEachIndexed { idx, (id, label) ->
             val active = currentTab == id
@@ -252,29 +250,10 @@ class AgentDialogueActivity : Activity() {
         currentTab = "live"
         render()
 
-        val transport = AgentDialogueTransport(prefs.supabaseUrl, prefs.supabaseAnonKey)
         val ownerName = NawafProfileStore.load(this).name.ifBlank { "المستخدم" }
 
         dialogueJob = scope.launch {
-            val useNtfy = !transport.isConfigured
             val ntfyTopic = NtfyDialogueTransport.topicForSession(session.id, prefs.dialogueInviteCode, friend.inviteCode)
-
-            if (!useNtfy) {
-                when (val created = transport.createRoom(session, prefs.dialogueInviteCode, friend.inviteCode)) {
-                    is AgentDialogueTransport.Result.Err -> {
-                        val errSession = session.copy(
-                            status = AgentDialogueProtocol.Status.UNABLE,
-                            openItems = created.message,
-                            updatedAtMs = System.currentTimeMillis(),
-                        )
-                        activeSession = errSession
-                        historyStore.upsert(errSession)
-                        render()
-                        return@launch
-                    }
-                    is AgentDialogueTransport.Result.Ok -> Unit
-                }
-            }
 
             val firstText = AgentDialogueProtocol.ensureAiDisclosure(
                 "أود التنسيق بخصوص: $goal. هل وقت صديقك مناسب؟",
@@ -291,12 +270,8 @@ class AgentDialogueActivity : Activity() {
                 round = 1,
                 status = AgentDialogueProtocol.Status.ACTIVE,
             )
-            val sendRes = if (useNtfy) {
-                NtfyDialogueTransport.sendMessage(ntfyTopic, firstMsg)
-            } else {
-                transport.sendMessage(firstMsg)
-            }
-            if (sendRes is AgentDialogueTransport.Result.Err) {
+            val sendRes = NtfyDialogueTransport.sendMessage(ntfyTopic, firstMsg)
+            if (sendRes is NtfyDialogueTransport.Result.Err) {
                 val errSession = session.copy(
                     status = AgentDialogueProtocol.Status.UNABLE,
                     openItems = sendRes.message,
@@ -310,7 +285,7 @@ class AgentDialogueActivity : Activity() {
             var current = session.copy(
                 status = AgentDialogueProtocol.Status.ACTIVE,
                 messages = listOf(firstMsg),
-                openItems = if (useNtfy) "قناة مجانية جاهزة (ntfy.sh): $ntfyTopic — شارك هذا المعرّف مع صديقك ليرد وكيله." else null,
+                openItems = "تم فتح قناة الحوار المباشرة — بانتظار رد وكيل ${friend.displayName}.",
                 updatedAtMs = System.currentTimeMillis(),
             )
             activeSession = current
@@ -324,12 +299,8 @@ class AgentDialogueActivity : Activity() {
                 delay(3000L)
                 val s = activeSession ?: return@launch
                 if (s.status.isTerminal) return@launch
-                val fetched = if (useNtfy) {
-                    NtfyDialogueTransport.fetchMessages(ntfyTopic)
-                } else {
-                    transport.fetchMessages(s.id)
-                }
-                if (fetched is AgentDialogueTransport.Result.Ok && fetched.value.size > seenCount) {
+                val fetched = NtfyDialogueTransport.fetchMessages(ntfyTopic)
+                if (fetched is NtfyDialogueTransport.Result.Ok && fetched.value.size > seenCount) {
                     val newMsgs = fetched.value.drop(seenCount).map {
                         it.copy(isMine = it.senderId == prefs.dialogueInviteCode)
                     }
@@ -402,13 +373,8 @@ class AgentDialogueActivity : Activity() {
                         speakMessage(txt, isMine = true)
                         render()
                         scope.launch {
-                            val transport = AgentDialogueTransport(prefs.supabaseUrl, prefs.supabaseAnonKey)
-                            if (transport.isConfigured) {
-                                transport.sendMessage(m)
-                            } else {
-                                val topic = NtfyDialogueTransport.topicForSession(s.id, prefs.dialogueInviteCode, s.friendId)
-                                NtfyDialogueTransport.sendMessage(topic, m)
-                            }
+                            val topic = NtfyDialogueTransport.topicForSession(s.id, prefs.dialogueInviteCode, s.friendId)
+                            NtfyDialogueTransport.sendMessage(topic, m)
                         }
                     }
                 }
@@ -484,22 +450,6 @@ class AgentDialogueActivity : Activity() {
             card.addView(row, fieldLp())
             contentContainer.addView(card, cardLp())
         }
-    }
-
-    private fun renderSettingsTab() {
-        val card = pinkCard()
-        card.addView(heading("ربط Supabase المجاني", 18f))
-        card.addView(body("بدون خادم مدفوع: أدخل رابط مشروعك المجاني ومفتاح Anon لتبادل الرسائل بين الأجهزة. راجع README.md لخطوات الإعداد.", 13f, NawafPalette.MUTED))
-        val urlIn = inputField("https://xxxx.supabase.co").apply { setText(prefs.supabaseUrl) }
-        val keyIn = inputField("Supabase Anon Key").apply { setText(prefs.supabaseAnonKey) }
-        card.addView(urlIn, fieldLp())
-        card.addView(keyIn, fieldLp())
-        card.addView(primaryBtn("حفظ إعدادات الربط") {
-            prefs.supabaseUrl = urlIn.text.toString().trim()
-            prefs.supabaseAnonKey = keyIn.text.toString().trim()
-            Toast.makeText(this, "تم حفظ إعدادات Supabase", Toast.LENGTH_SHORT).show()
-        }, fieldLp())
-        contentContainer.addView(card, cardLp())
     }
 
     private fun statusArabic(s: AgentDialogueProtocol.Status) = when (s) {

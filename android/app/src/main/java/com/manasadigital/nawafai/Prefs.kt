@@ -194,13 +194,9 @@ class Prefs(context: Context) {
     var chatGptExpiresAt: Long get() = long("cg_exp", 0L); set(v) = put("cg_exp", v)
     val chatGptSignedIn: Boolean get() = !chatGptAccessToken.isNullOrBlank() && !chatGptClientId.isNullOrBlank()
 
-    // ---- Agent-to-Agent Dialogue (free-tier Supabase relay, zero developer server) ----
+    // ---- Agent-to-Agent Dialogue (zero-database ntfy.sh relay) ----
     var dialogueInviteCode: String get() = str("dlg_invite", ""); set(v) = put("dlg_invite", v)
     var dialogueSharingPolicyJson: String get() = str("dlg_privacy", ""); set(v) = put("dlg_privacy", v)
-    var supabaseUrl: String get() = str("sb_url", ""); set(v) = put("sb_url", v)
-    var supabaseAnonKey: String
-        get() = getSecret("sb_anon_enc").orEmpty()
-        set(v) = setSecret("sb_anon_enc", v)
 
     // ---- Skydive (ChatGPT Realtime WebRTC) Metadata ----
     var skydiveAccountId: String? get() = sp.getString("sd_acct", null); set(v) = setOrRemove("sd_acct", v)

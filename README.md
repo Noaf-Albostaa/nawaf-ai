@@ -1,43 +1,18 @@
-# نواف AI (`noaf.ai`) — Manasa Digital
+# noaf.ai — Manasa Digital
 
-مساعد هاتف ذكي باللغة العربية (**RTL**) بهوية **Manasa Digital** — يتحدث معك، يفهم الشاشة، يختصر التكلفة، ويدعم **«حوار وكيل لوكيل» (Agent-to-Agent Dialogue)**.
+مساعد هاتف ذكي باللغة العربية (**RTL**) بهوية **Manasa Digital** — يتحدث معك، يفهم الشاشة، يختصر التكلفة، ويدعم **«حوار وكيل لوكيل»** مباشرة بدون أي قاعدة بيانات أو حسابات أو سيرفر مدفوع.
 
-## الترخيص
-هذا المشروع مرخّص بموجب **GNU General Public License v3.0 (GPLv3)** — النص الكامل في [LICENSE](LICENSE)، والإشعارات القانونية في [LEGAL.txt](LEGAL.txt).
+## حوار وكيل لوكيل (بدون قاعدة بيانات!)
+- يعمل مباشرة ومجاناً عبر **`ntfy.sh`** (صفر حسابات، صفر مفاتيح، صفر قواعد بيانات، صفر تكلفة على المطور).
+- كل الحوارات والأصدقاء والذكريات والأتمتة تُحفظ **محلياً فقط على جهازك** داخل `filesDir`.
+- كل ما هو حساس مغلق افتراضياً في إعدادات الخصوصية.
 
-## تفعيل «حوار وكيل لوكيل» ببنية مجانية 100% (Supabase Free Tier)
-لا يحتاج التطبيق إلى خادم مدفوع للمطور. لتبادل رسائل الحوار بين جهازين:
-1. أنشئ مشروعاً مجانياً على **[supabase.com](https://supabase.com)**.
-2. افتح **SQL Editor** وشغّل الجدولين التاليين:
-```sql
-create table if not exists dialogue_sessions (
-  id text primary key,
-  owner_code text not null,
-  friend_code text not null,
-  goal text not null,
-  status text not null,
-  max_rounds int not null default 8,
-  created_at timestamptz default now()
-);
-
-create table if not exists dialogue_messages (
-  id text primary key,
-  session_id text not null references dialogue_sessions(id) on delete cascade,
-  sender_id text not null,
-  sender_label text not null,
-  goal text not null,
-  text text not null,
-  language text not null default 'ar',
-  translated_text text,
-  round int not null,
-  status text not null,
-  created_at timestamptz default now()
-);
-```
-3. من **Project Settings → API** انسخ **`Project URL`** و**`anon public key`**.
-4. داخل التطبيق: **حوار وكيل ← الربط** ← الصق القيمتين واضغط **حفظ**.
-
-> بدون مفاتيح Supabase، يعرض التطبيق تنبيهاً صريحاً ولا يدّعي نجاح إرسال لم يحدث.
+## الهوية البصرية (Manasa Digital)
+- `#E31E24` أحمر Manasa · `#111111` حبر أسود · `#FFFFFF` أبيض غالب · `#FDECEC` وردي ناعم · `#6B7280` رمادي ثانوي
+- خطوط: **Cairo** للعناوين والأزرار والأرقام · **Almarai** للنصوص والفقرات
 
 ## التنزيل والتثبيت
 - أحدث إصدار عام: **[Releases](https://github.com/Noaf-Albostaa/nawaf-ai/releases/latest)** (`NawafAI.apk`).
+
+## الترخيص
+انظر `LICENSE` و`LEGAL.txt`.

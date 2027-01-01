@@ -17,6 +17,13 @@ import java.security.MessageDigest
  */
 object NtfyDialogueTransport {
 
+    sealed class Result<out T> {
+        data class Ok<T>(val value: T) : Result<T>()
+        data class Err(val code: ErrorCode, val message: String) : Result<Nothing>()
+    }
+
+    enum class ErrorCode { NETWORK_ERROR, SERVER_ERROR }
+
     private const val BASE_URL = "https://ntfy.sh"
     private val JSON_MEDIA = "text/plain; charset=utf-8".toMediaType()
 
@@ -32,7 +39,7 @@ object NtfyDialogueTransport {
     suspend fun sendMessage(
         topic: String,
         msg: AgentDialogueProtocol.DialogueMessage,
-    ): AgentDialogueTransport.Result<Unit> = withContext(Dispatchers.IO) {
+    ): Result<Unit> = withContext(Dispatchers.IO) {
         val req = Request.Builder()
             .url("$BASE_URL/$topic")
             .header("Title", "noaf.ai dialogue")
@@ -41,17 +48,17 @@ object NtfyDialogueTransport {
         try {
             Http.cloud.newCall(req).execute().use { res ->
                 if (res.isSuccessful) {
-                    AgentDialogueTransport.Result.Ok(Unit)
+                    Result.Ok(Unit)
                 } else {
-                    AgentDialogueTransport.Result.Err(
-                        AgentDialogueTransport.ErrorCode.SERVER_ERROR,
+                    Result.Err(
+                        ErrorCode.SERVER_ERROR,
                         "تعذّر الإرسال عبر ntfy.sh (HTTP ${res.code})",
                     )
                 }
             }
         } catch (e: IOException) {
-            AgentDialogueTransport.Result.Err(
-                AgentDialogueTransport.ErrorCode.NETWORK_ERROR,
+            Result.Err(
+                ErrorCode.NETWORK_ERROR,
                 "انقطع الاتصال بالإنترنت: ${e.message ?: "network error"}",
             )
         }
@@ -59,7 +66,7 @@ object NtfyDialogueTransport {
 
     suspend fun fetchMessages(
         topic: String,
-    ): AgentDialogueTransport.Result<List<AgentDialogueProtocol.DialogueMessage>> = withContext(Dispatchers.IO) {
+    ): Result<List<AgentDialogueProtocol.DialogueMessage>> = withContext(Dispatchers.IO) {
         val req = Request.Builder()
             .url("$BASE_URL/$topic/json?poll=1&since=all")
             .get()
@@ -67,8 +74,8 @@ object NtfyDialogueTransport {
         try {
             Http.cloud.newCall(req).execute().use { res ->
                 if (!res.isSuccessful) {
-                    return@withContext AgentDialogueTransport.Result.Err(
-                        AgentDialogueTransport.ErrorCode.SERVER_ERROR,
+                    return@withContext Result.Err(
+                        ErrorCode.SERVER_ERROR,
                         "تعذّر جلب الرسائل عبر ntfy.sh (HTTP ${res.code})",
                     )
                 }
@@ -84,11 +91,11 @@ object NtfyDialogueTransport {
                         out += AgentDialogueProtocol.DialogueMessage.fromJson(JSONObject(payload))
                     }
                 }
-                AgentDialogueTransport.Result.Ok(out)
+                Result.Ok(out)
             }
         } catch (e: IOException) {
-            AgentDialogueTransport.Result.Err(
-                AgentDialogueTransport.ErrorCode.NETWORK_ERROR,
+            Result.Err(
+                ErrorCode.NETWORK_ERROR,
                 "لا يوجد اتصال بالإنترنت: ${e.message ?: "network error"}",
             )
         }
