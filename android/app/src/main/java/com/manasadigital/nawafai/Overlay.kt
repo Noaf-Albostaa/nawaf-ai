@@ -101,8 +101,9 @@ class Overlay(private val svc: AgentService) {
 
     fun show() {
         if (shown) return
-        shown = true
         dismissEndPill()
+        runCatching { if (canvasView.parent != null) wm.removeViewImmediate(canvasView) }
+        runCatching { if (pill.parent != null) wm.removeViewImmediate(pill) }
         canvasView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         pill.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         val full = WindowManager.LayoutParams(
@@ -117,7 +118,13 @@ class Overlay(private val svc: AgentService) {
             setFitInsetsTypes(0)
             title = "Nawaf AI canvas"
         }
-        wm.addView(canvasView, full)
+        val addedCanvas = runCatching { wm.addView(canvasView, full) }
+            .onFailure { L.w("Overlay", "canvas addView failed: ${it.javaClass.simpleName}: ${it.message}") }
+            .isSuccess
+        if (!addedCanvas) {
+            shown = false
+            return
+        }
         val (_, h) = svc.screen.size()
         pillParams = WindowManager.LayoutParams(
             dp(PILL_H + 12f).toInt(), dp(PILL_H).toInt(), WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
@@ -132,7 +139,15 @@ class Overlay(private val svc: AgentService) {
             setFitInsetsTypes(0)
             title = "Nawaf AI pill"
         }
-        wm.addView(pill, pillParams)
+        val addedPill = runCatching { wm.addView(pill, pillParams) }
+            .onFailure { L.w("Overlay", "pill addView failed: ${it.javaClass.simpleName}: ${it.message}") }
+            .isSuccess
+        if (!addedPill) {
+            runCatching { wm.removeViewImmediate(canvasView) }
+            shown = false
+            return
+        }
+        shown = true
     }
 
     fun hide() {
@@ -179,7 +194,8 @@ class Overlay(private val svc: AgentService) {
             title = "Nawaf AI session end"
         }
         runCatching {
-            wm.addView(notice, lp)
+            runCatching { wm.addView(notice, lp) }
+                .onFailure { L.w("Overlay", "endPill addView failed: ${it.javaClass.simpleName}") }
             endPill = notice
             notice.postDelayed({ if (endPill === notice) dismissEndPill() }, durationMs)
         }.onFailure { L.w(AgentService.TAG, "end message not shown: ${it.message}") }

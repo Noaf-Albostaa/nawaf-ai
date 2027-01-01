@@ -266,8 +266,14 @@ private fun CleanHomeScreen(
                                 onOpenProviders()
                                 return@clickable
                             }
-                            svc.startSession(listenNow = true)
-                            sessionOn = true
+                            runCatching {
+                                val hasMic = ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+                                svc.startSession(listenNow = hasMic)
+                                sessionOn = svc.sessionOn
+                            }.onFailure { err ->
+                                sessionOn = false
+                                lastReply = "تعذّر بدء التحكم بالشاشة: ${err.message ?: err.javaClass.simpleName}"
+                            }
                         }
                     },
                 contentAlignment = Alignment.Center,
@@ -328,8 +334,13 @@ private fun CleanHomeScreen(
                         return@Button
                     }
                     val hasMic = ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-                    svc.startSession(listenNow = hasMic)
-                    sessionOn = true
+                    runCatching {
+                        svc.startSession(listenNow = hasMic)
+                        sessionOn = svc.sessionOn
+                    }.onFailure { err ->
+                        sessionOn = false
+                        lastReply = "تعذّر بدء التحكم بالشاشة: ${err.message ?: err.javaClass.simpleName}"
+                    }
                 },
                 modifier = Modifier.fillMaxWidth().height(58.dp),
                 shape = RoundedCornerShape(999.dp),

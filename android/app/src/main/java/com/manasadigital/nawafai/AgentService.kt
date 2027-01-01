@@ -332,7 +332,8 @@ class AgentService : AccessibilityService(), Voice.Listener {
             sessionOn = true
             lastFault = null
             onStateChanged?.invoke()
-            overlay.show()
+            runCatching { overlay.show() }
+                .onFailure { L.w(TAG, "overlay show failed: ${it.javaClass.simpleName}: ${it.message}") }
             if (!screenOffRegistered) {
                 runCatching {
                     ContextCompat.registerReceiver(this, screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)
@@ -342,10 +343,12 @@ class AgentService : AccessibilityService(), Voice.Listener {
             val vsIntent = Intent(this, VoiceService::class.java)
                 .putExtra(VoiceService.EXTRA_WITH_PROJECTION, withProjection)
             runCatching { startForegroundService(vsIntent) }
-                .onFailure { L.w(TAG, "foreground service failed: ${it.message}") }
-            agent.warm()
-            apps.preload()
-            TileService.requestListeningState(this, ComponentName(this, StartTile::class.java))
+                .onFailure { L.w(TAG, "foreground service failed: ${it.javaClass.simpleName}: ${it.message}") }
+            runCatching { agent.warm() }
+                .onFailure { L.w(TAG, "agent warm failed: ${it.javaClass.simpleName}") }
+            runCatching { apps.preload() }
+                .onFailure { L.w(TAG, "apps preload failed: ${it.javaClass.simpleName}") }
+            runCatching { TileService.requestListeningState(this, ComponentName(this, StartTile::class.java)) }
             L.i(TAG, "session started (provider=${prefs.provider}, micMode=${prefs.micMode}, projection=$withProjection)")
         } else if (projectionIntent != null) {
             val vsIntent = Intent(this, VoiceService::class.java)
