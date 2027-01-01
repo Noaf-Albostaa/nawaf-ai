@@ -598,9 +598,6 @@ class MainActivity : Activity() {
             refresh()
             setupBanner.post { setupBanner.requestRectangleOnScreen(android.graphics.Rect(0, 0, setupBanner.width, setupBanner.height)) }
         }, lp(bottom = 2))
-        capCard.addView(setupLink(getString(R.string.speedcheck_open)) {
-            startActivity(Intent(this, SpeedCheckActivity::class.java))
-        }, lp(bottom = 2))
         capCard.addView(setupLink(getString(R.string.setup_help)) { showHelpDialog() }, lp(bottom = 8))
         val langField = cleanInput(getString(R.string.hint_speech_languages), prefs.languages)
         langField.setOnFocusChangeListener { _, has ->
@@ -2955,7 +2952,7 @@ class MainActivity : Activity() {
             setTextColor(Color.WHITE)
             setPadding(dp(10f), dp(12f), dp(10f), dp(12f))
             background = nawafGradientPill(d, NawafPalette.SKY_START, NawafPalette.SKY_DEEP, 14f)
-            setOnClickListener { startActivity(Intent(this@MainActivity, OnboardingActivity::class.java)) }
+            setOnClickListener { startActivity(Intent(this@MainActivity, com.manasadigital.nawafai.ui.NawafComposeActivity::class.java)) }
         }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8f) })
         actions.addView(TextView(this).apply {
             text = "شارك إنجازي"

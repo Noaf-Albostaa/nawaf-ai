@@ -42,34 +42,16 @@
             </intent-filter>
         </activity>
 
-        <!-- شاشة احتياطية -->
-        <activity android:name=".NawafHomeActivity" android:exported="false" android:launchMode="singleTask"
-            android:windowSoftInputMode="adjustResize"/>
-
-        <!-- شاشة Nawaf AI الأصلية: إعدادات متقدمة ومزوّدون -->
+        <!-- شاشة Nawaf AI الأصلية: إعدادات متقدمة -->
         <activity android:name=".MainActivity" android:exported="false" android:launchMode="singleTask"
-            android:windowSoftInputMode="adjustResize"/>
-
-        <!-- نواف AI: مقابلة التعارف بأول تثبيت -->
-        <activity android:name=".OnboardingActivity" android:exported="false"
-            android:windowSoftInputMode="adjustResize"/>
-
-        <!-- On-device local control & speed benchmark (no AI account or network) -->
-        <activity android:name=".SpeedCheckActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize"/>
 
         <!-- noaf.ai: «حوار وكيل لوكيل» (Agent-to-Agent Dialogue) -->
         <activity android:name=".AgentDialogueActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize"/>
 
-        <!-- noaf.ai v2.1.0: شاشة المكالمة الصوتية المباشرة والترجمة (Compose) -->
+        <!-- noaf.ai: شاشة المكالمة الصوتية المباشرة والترجمة (Compose) -->
         <activity android:name=".ui.CallComposeActivity" android:exported="false"
-            android:showWhenLocked="true"
-            android:turnScreenOn="true"
-            android:launchMode="singleTop"/>
-
-        <!-- نواف إي آي: شاشة المكالمة الاحتياطية -->
-        <activity android:name=".CallActivity" android:exported="false"
             android:showWhenLocked="true"
             android:turnScreenOn="true"
             android:launchMode="singleTop"/>
@@ -110,12 +92,6 @@
                 <data android:mimeType="video/*"/>
             </intent-filter>
         </activity>
-
-        <!-- شاشة المشاركة الاحتياطية -->
-        <activity android:name=".TextActionActivity" android:exported="false"
-            android:label="@string/text_action_label"
-            android:theme="@style/Theme.NawafAI.Dialog"
-            android:excludeFromRecents="true"/>
 
         <!-- Accessibility Control Engine -->
         <service android:name=".AgentService" android:exported="true" android:label="@string/service_name"
