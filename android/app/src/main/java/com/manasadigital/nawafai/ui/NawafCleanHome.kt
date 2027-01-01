@@ -55,7 +55,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -63,6 +65,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.manasadigital.nawafai.AgentService
 import com.manasadigital.nawafai.Assistants
+import com.manasadigital.nawafai.CrashReporter
 import com.manasadigital.nawafai.ExecutionMode
 import com.manasadigital.nawafai.LocalIntentModel
 import com.manasadigital.nawafai.LongTermMemory
@@ -96,14 +99,49 @@ private enum class CleanScreen { HOME, SETTINGS, PROVIDERS, MEMORY }
 fun NawafCleanRoot() {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
-    val store = remember {
-        PersistentChatMemoryStore(SqliteChatMemoryDb.defaultStoreFile(ctx.filesDir)).also {
-            it.migrateLegacyLongTermMemory(LongTermMemory.storeFile(ctx.filesDir))
+    val store = remember { PersistentChatMemoryStore(SqliteChatMemoryDb.defaultStoreFile(ctx.filesDir)) }
+    var localModel by remember { mutableStateOf<LocalIntentModel?>(null) }
+    var lastCrash by remember { mutableStateOf(CrashReporter.readLastCrash(ctx)) }
+
+    // Heavy JSON parsing & legacy migration run safely off the UI thread!
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) {
+            runCatching { store.migrateLegacyLongTermMemory(LongTermMemory.storeFile(ctx.filesDir)) }
+            val loaded = runCatching { LocalIntentModel.loadFromAssets(ctx) }.getOrNull()
+            localModel = loaded
         }
     }
-    val localModel = remember { LocalIntentModel.loadFromAssets(ctx) }
-    val orchestrator = remember {
+
+    val orchestrator = remember(localModel) {
         AssistantOrchestrator(store, OpenAiCompatibleChatTransport(), localModel)
+    }
+
+    if (lastCrash != null) {
+        val clipboard = LocalClipboardManager.current
+        AlertDialog(
+            onDismissRequest = { lastCrash = null },
+            title = { Text("سبب التوقف الأخير", fontFamily = CairoFont, color = Color(0xFF111111)) },
+            text = {
+                Text(
+                    lastCrash!!.take(900),
+                    fontSize = 11.sp,
+                    color = Color(0xFF111111),
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    clipboard.setText(AnnotatedString(lastCrash.orEmpty()))
+                    Toast.makeText(ctx, "تم نسخ التقرير", Toast.LENGTH_SHORT).show()
+                }) { Text("نسخ", fontFamily = CairoFont, color = Color(0xFFE31E24)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    CrashReporter.clear(ctx)
+                    lastCrash = null
+                }) { Text("مسح وإغلاق", fontFamily = CairoFont, color = Color(0xFF111111)) }
+            },
+        )
     }
 
     var screen by remember { mutableStateOf(CleanScreen.HOME) }
@@ -185,10 +223,10 @@ private fun CleanHomeScreen(
         label = "orbScale",
     )
 
-    val activeModelName = remember(prefs.provider, prefs.geminiLiveModel, prefs.openrouterModel, prefs.deepseekModel) {
-        runCatching { Assistants.currentName(prefs) }.getOrDefault(prefs.provider)
+    val activeModelName = remember {
+        runCatching { Assistants.currentName(prefs) }.getOrDefault("Gemini")
     }
-    val hasKey = prefs.hasActiveCredentials
+    val hasKey = runCatching { prefs.hasActiveCredentials }.getOrDefault(false)
 
     Column(
         modifier = Modifier
