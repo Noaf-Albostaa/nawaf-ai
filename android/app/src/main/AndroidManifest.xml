@@ -29,7 +29,7 @@
         android:theme="@style/Theme.NawafAI" android:allowBackup="false"
         android:networkSecurityConfig="@xml/network">
 
-        <!-- noaf.ai v2.0.0: واجهة Jetpack Compose + Material 3 الجديدة بالكامل -->
+        <!-- noaf.ai v2.1.0: واجهة Jetpack Compose + Material 3 الجديدة بالكامل -->
         <activity android:name=".ui.NawafComposeActivity" android:exported="true" android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -58,14 +58,20 @@
         <activity android:name=".AgentDialogueActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize"/>
 
-        <!-- نواف إي آي: شاشة المكالمة الصوتية المباشرة («اتصل بالمساعد») -->
+        <!-- noaf.ai v2.1.0: شاشة المكالمة الصوتية المباشرة والترجمة (Compose) -->
+        <activity android:name=".ui.CallComposeActivity" android:exported="false"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:launchMode="singleTop"/>
+
+        <!-- نواف إي آي: شاشة المكالمة الاحتياطية -->
         <activity android:name=".CallActivity" android:exported="false"
             android:showWhenLocked="true"
             android:turnScreenOn="true"
             android:launchMode="singleTop"/>
 
-        <!-- Text Selection + Share Menu ("شارك إلى نواف إي آي") from any app -->
-        <activity android:name=".TextActionActivity" android:exported="true"
+        <!-- Text Selection + Share Menu ("شارك إلى noaf.ai") in Compose -->
+        <activity android:name=".ui.ShareComposeActivity" android:exported="true"
             android:label="@string/text_action_label"
             android:theme="@style/Theme.NawafAI.Dialog"
             android:excludeFromRecents="true">
@@ -100,6 +106,12 @@
                 <data android:mimeType="video/*"/>
             </intent-filter>
         </activity>
+
+        <!-- شاشة المشاركة الاحتياطية -->
+        <activity android:name=".TextActionActivity" android:exported="false"
+            android:label="@string/text_action_label"
+            android:theme="@style/Theme.NawafAI.Dialog"
+            android:excludeFromRecents="true"/>
 
         <!-- Accessibility Control Engine -->
         <service android:name=".AgentService" android:exported="true" android:label="@string/service_name"

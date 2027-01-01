@@ -48,9 +48,7 @@ import androidx.compose.ui.unit.sp
 import com.manasadigital.nawafai.AgentDialogueActivity
 import com.manasadigital.nawafai.AgentService
 import com.manasadigital.nawafai.AutomationRules
-import com.manasadigital.nawafai.CallActivity
 import com.manasadigital.nawafai.LongTermMemory
-import com.manasadigital.nawafai.MainActivity
 import com.manasadigital.nawafai.NawafOffline
 import com.manasadigital.nawafai.NawafProfile
 import com.manasadigital.nawafai.NawafProfileStore
@@ -60,7 +58,7 @@ import com.manasadigital.nawafai.ScamGuard
 import java.io.File
 
 /**
- * Brand-new Jetpack Compose + Material 3 root for noaf.ai (v2.0.0).
+ * Brand-new Jetpack Compose + Material 3 root for noaf.ai (v2.1.0).
  * Flow: 3-step Onboarding -> 4-tab Bottom Navigation (Home, Dialogue, Tools, Settings).
  */
 @Composable
@@ -270,7 +268,7 @@ private fun HomeTab(profile: NawafProfile) {
 
     // Single strong Manasa red CTA on Home screen
     Button(
-        onClick = { ctx.startActivity(Intent(ctx, CallActivity::class.java)) },
+        onClick = { ctx.startActivity(Intent(ctx, CallComposeActivity::class.java)) },
         modifier = Modifier.fillMaxWidth().height(60.dp),
         shape = RoundedCornerShape(999.dp),
         colors = ButtonDefaults.buttonColors(containerColor = ManasaColors.Red),
@@ -342,7 +340,7 @@ private fun HomeTab(profile: NawafProfile) {
         }
         QuickTile("اتصل مترجم", Modifier.weight(1f)) {
             Prefs(ctx).callMode = "translate_ar_en"
-            ctx.startActivity(Intent(ctx, CallActivity::class.java))
+            ctx.startActivity(Intent(ctx, CallComposeActivity::class.java))
         }
     }
 }
@@ -448,6 +446,12 @@ private fun SettingsTab(onEditProfile: () -> Unit) {
     var shield by remember { mutableStateOf(NawafProfileStore.privacyShield(ctx)) }
     var fast by remember { mutableStateOf(NawafProfileStore.fastMode(ctx)) }
     var showAdvanced by remember { mutableStateOf(false) }
+    var showProviders by remember { mutableStateOf(false) }
+
+    if (showProviders) {
+        ProvidersScreen(onBack = { showProviders = false })
+        return
+    }
 
     Text("الإعدادات", style = MaterialTheme.typography.headlineSmall)
     Spacer(Modifier.height(12.dp))
@@ -486,7 +490,7 @@ private fun SettingsTab(onEditProfile: () -> Unit) {
             ToggleLine("وضع السرعة", fast) { fast = it; NawafProfileStore.setFastMode(ctx, it) }
             Spacer(Modifier.height(8.dp))
             Button(
-                onClick = { ctx.startActivity(Intent(ctx, MainActivity::class.java)) },
+                onClick = { showProviders = true },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(999.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = ManasaColors.Ink),
