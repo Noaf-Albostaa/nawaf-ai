@@ -114,7 +114,9 @@ class CallComposeActivity : ComponentActivity() {
         svc.startSession(listenNow = true)
     }
 
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+    @Deprecated("Deprecated in Java")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        @Suppress("DEPRECATION")
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 77 && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) startCallSession()
     }
