@@ -198,7 +198,9 @@ class Prefs(context: Context) {
     var dialogueInviteCode: String get() = str("dlg_invite", ""); set(v) = put("dlg_invite", v)
     var dialogueSharingPolicyJson: String get() = str("dlg_privacy", ""); set(v) = put("dlg_privacy", v)
     var supabaseUrl: String get() = str("sb_url", ""); set(v) = put("sb_url", v)
-    var supabaseAnonKey: String get() = str("sb_anon", ""); set(v) = put("sb_anon", v)
+    var supabaseAnonKey: String
+        get() = getSecret("sb_anon_enc").orEmpty()
+        set(v) = setSecret("sb_anon_enc", v)
 
     // ---- Skydive (ChatGPT Realtime WebRTC) Metadata ----
     var skydiveAccountId: String? get() = sp.getString("sd_acct", null); set(v) = setOrRemove("sd_acct", v)

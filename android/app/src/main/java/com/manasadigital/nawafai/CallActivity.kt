@@ -33,6 +33,7 @@ class CallActivity : Activity() {
     private var muted = false
     private var speakerOn = true
     private var prevSpeakerOn = false
+    private var speakerChanged = false
     private var pulseAnim: ValueAnimator? = null
 
     private lateinit var timerText: TextView
@@ -278,6 +279,7 @@ class CallActivity : Activity() {
         prevSpeakerOn = am?.isSpeakerphoneOn ?: false
         @Suppress("DEPRECATION")
         am?.isSpeakerphoneOn = speakerOn
+        speakerChanged = true
         svc.startSession(listenNow = true)
     }
 
@@ -300,8 +302,10 @@ class CallActivity : Activity() {
         pulseAnim?.cancel()
         val am = getSystemService(AudioManager::class.java)
         am?.isMicrophoneMute = false
-        @Suppress("DEPRECATION")
-        am?.isSpeakerphoneOn = prevSpeakerOn
+        if (speakerChanged) {
+            @Suppress("DEPRECATION")
+            am?.isSpeakerphoneOn = prevSpeakerOn
+        }
         super.onDestroy()
     }
 }

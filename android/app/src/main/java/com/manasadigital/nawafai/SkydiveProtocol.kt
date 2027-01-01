@@ -12,7 +12,7 @@ import kotlin.math.roundToInt
 
 /**
  * Pure-Kotlin Skydive protocol decoder, action translator, receipt builder, and session guards
- * matching `PallavAg/mobile-dive` and noaf.ai iOS `SkydiveProtocol.swift`.
+ * matching `PallavAg/mobile-dive`.
  */
 object SkydiveLaunchName {
     private const val PUNCTUATION = " .,’'&+-–—‐‑!#()·・®™"

@@ -401,6 +401,15 @@ class AgentDialogueActivity : Activity() {
                         historyStore.upsert(updated)
                         speakMessage(txt, isMine = true)
                         render()
+                        scope.launch {
+                            val transport = AgentDialogueTransport(prefs.supabaseUrl, prefs.supabaseAnonKey)
+                            if (transport.isConfigured) {
+                                transport.sendMessage(m)
+                            } else {
+                                val topic = NtfyDialogueTransport.topicForSession(s.id, prefs.dialogueInviteCode, s.friendId)
+                                NtfyDialogueTransport.sendMessage(topic, m)
+                            }
+                        }
                     }
                 }
                 .setNegativeButton("إلغاء", null)

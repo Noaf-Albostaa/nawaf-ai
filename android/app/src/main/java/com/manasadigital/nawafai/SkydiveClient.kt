@@ -52,7 +52,7 @@ import kotlin.math.min
 
 /**
  * Full-duplex OpenAI Skydive WebRTC client for Nawaf AI Android (`https://chatgpt.com/realtime/sd`),
- * matching `PallavAg/mobile-dive` and Nawaf AI iOS `SkydiveClient.swift`.
+ * matching `PallavAg/mobile-dive`.
  */
 class SkydiveClient(
     private val svc: AgentService,

@@ -2,7 +2,7 @@ package com.manasadigital.nawafai
 
 import java.util.Locale
 
-/** Structured, actionable session fault codes (`PD-60`..`PD-65`) matching iOS `DiagnosticFault`. */
+/** Structured, actionable session fault codes (`NW-60`..`NW-65`). */
 data class SessionFault(
     val code: Int,
     val provider: String,
@@ -11,7 +11,7 @@ data class SessionFault(
 ) {
     enum class Fix { SWITCH_ASSISTANT, RETRY, TYPE_ONLY, CHECK_CONTROLS }
 
-    val label: String get() = "PD-$code"
+    val label: String get() = "NW-$code"
 
     companion object {
         fun classify(provider: String, message: String): SessionFault {

@@ -10,46 +10,6 @@ Foundation, version 3 of the License. See the LICENSE file in this directory
 for the full text of the GNU General Public License v3.0.
 
 
-Source attribution
-------------------
-
-Part of this project's code comes from PhoneDive:
-
-  PhoneDive
-  Copyright (C) 2026 Omar Altamimi (عمر التميمي) <https://omartamimi.com>
-  Official Repository: https://github.com/tamtom/phonedive
-
-PhoneDive is distributed under the GNU General Public License v3.0 with the
-following additional terms. They are preserved here in full:
-
-  ================================================================================
-  ADDITIONAL TERMS UNDER SECTION 7(b) OF THE GNU GENERAL PUBLIC LICENSE VERSION 3
-  ================================================================================
-
-  PhoneDive
-  Copyright (C) 2026 Omar Altamimi (عمر التميمي) <https://omartamimi.com>
-  Official Repository: https://github.com/tamtom/phonedive
-
-  Pursuant to Section 7(b) of the GNU General Public License Version 3, any copy,
-  modification, fork, or derivative work of PhoneDive distributed in source or
-  compiled binary form (including Android APK/AAB and iOS IPA/TestFlight/App Store
-  builds) MUST preserve the following reasonable legal notices and author
-  attributions:
-
-  1. Retain the copyright notice "Copyright (C) 2026 Omar Altamimi" and the
-     official repository URL "https://github.com/tamtom/phonedive" in all source
-     distributions, documentation, READMEs, and NOTICE files.
-  2. Preserve the in-app "About" screen (accessible from Settings) crediting
-     Omar Altamimi (https://omartamimi.com) and linking to the original PhoneDive
-     repository (https://github.com/tamtom/phonedive) in any redistributed or
-     modified application build.
-  3. Make the complete corresponding source code of any distributed modified
-     version publicly available under GNU GPLv3, as required by Sections 5 and 6.
-
-  Third-party components bundled or referenced by PhoneDive retain their original
-  licenses and notices as listed in NOTICE.md and ios/THIRD_PARTY_NOTICES.md.
-
-
 Third-party components
 ----------------------
 
