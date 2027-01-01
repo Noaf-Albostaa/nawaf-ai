@@ -14,7 +14,7 @@ class NawafComposeActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             NawafComposeTheme {
-                NawafRootApp()
+                NawafChatMemoryRoot()
             }
         }
     }
