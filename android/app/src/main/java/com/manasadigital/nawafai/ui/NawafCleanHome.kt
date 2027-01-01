@@ -5,6 +5,14 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.Settings
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -149,42 +157,51 @@ fun NawafCleanRoot() {
     var screen by remember { mutableStateOf(CleanScreen.HOME) }
     var tick by remember { mutableIntStateOf(0) }
 
-    when (screen) {
-        CleanScreen.HOME -> CleanHomeScreen(
-            prefs = prefs,
-            store = store,
-            orchestrator = orchestrator,
-            onOpenSettings = { screen = CleanScreen.SETTINGS },
-            onOpenProviders = { screen = CleanScreen.PROVIDERS },
-            onOpenMemory = { screen = CleanScreen.MEMORY },
-        )
-        CleanScreen.SETTINGS -> CleanSettingsScreen(
-            prefs = prefs,
-            store = store,
-            onBack = { screen = CleanScreen.HOME },
-            onOpenProviders = { screen = CleanScreen.PROVIDERS },
-            onOpenMemory = { screen = CleanScreen.MEMORY },
-            onOpenFullAdvanced = { ctx.startActivity(Intent(ctx, MainActivity::class.java)) },
-            onWiped = { tick++ },
-        )
-        CleanScreen.PROVIDERS -> Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.White)
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 18.dp),
-        ) {
-            ProvidersScreen(onBack = { screen = CleanScreen.HOME })
+    AnimatedContent(
+        targetState = screen,
+        transitionSpec = {
+            (slideInHorizontally { it / 6 } + fadeIn(tween(220))) togetherWith
+                (slideOutHorizontally { -it / 6 } + fadeOut(tween(180)))
+        },
+        label = "screenTransition",
+    ) { target ->
+        when (target) {
+            CleanScreen.HOME -> CleanHomeScreen(
+                prefs = prefs,
+                store = store,
+                orchestrator = orchestrator,
+                onOpenSettings = { screen = CleanScreen.SETTINGS },
+                onOpenProviders = { screen = CleanScreen.PROVIDERS },
+                onOpenMemory = { screen = CleanScreen.MEMORY },
+            )
+            CleanScreen.SETTINGS -> CleanSettingsScreen(
+                prefs = prefs,
+                store = store,
+                onBack = { screen = CleanScreen.HOME },
+                onOpenProviders = { screen = CleanScreen.PROVIDERS },
+                onOpenMemory = { screen = CleanScreen.MEMORY },
+                onOpenFullAdvanced = { ctx.startActivity(Intent(ctx, MainActivity::class.java)) },
+                onWiped = { tick++ },
+            )
+            CleanScreen.PROVIDERS -> Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.White)
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 18.dp),
+            ) {
+                ProvidersScreen(onBack = { screen = CleanScreen.HOME })
+            }
+            CleanScreen.MEMORY -> CleanMemoryScreen(
+                store = store,
+                prefs = prefs,
+                tick = tick,
+                onChanged = { tick++ },
+                onBack = { screen = CleanScreen.HOME },
+            )
         }
-        CleanScreen.MEMORY -> CleanMemoryScreen(
-            store = store,
-            prefs = prefs,
-            tick = tick,
-            onChanged = { tick++ },
-            onBack = { screen = CleanScreen.HOME },
-        )
     }
 }
 
@@ -205,17 +222,39 @@ private fun CleanHomeScreen(
 
     var sessionOn by remember { mutableStateOf(AgentService.instance?.sessionOn == true) }
     var serviceReady by remember { mutableStateOf(AgentService.instance != null) }
+    var micGranted by remember {
+        mutableStateOf(ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
+    }
     var command by remember { mutableStateOf("") }
     var lastReply by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
 
-    // Poll live Accessibility/session state cleanly every 600ms while Home is visible
+    val micPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        micGranted = granted
+        if (granted) {
+            Toast.makeText(ctx, "تم تفعيل الميكروفون بنجاح!", Toast.LENGTH_SHORT).show()
+            val svc = AgentService.instance
+            if (svc != null && !svc.sessionOn && prefs.hasActiveCredentials) {
+                runCatching {
+                    svc.startSession(listenNow = true)
+                    sessionOn = svc.sessionOn
+                }
+            }
+        } else {
+            Toast.makeText(ctx, "يمكنك استخدام الكتابة أو تفعيل الميكروفون لاحقاً من الإعدادات.", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    // Poll live Accessibility/session state cleanly every 1000ms while Home is visible
     LaunchedEffect(Unit) {
         while (true) {
             val svc = AgentService.instance
             serviceReady = svc != null
             sessionOn = svc?.sessionOn == true
-            delay(600L)
+            micGranted = ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+            delay(1000L)
         }
     }
 
@@ -378,8 +417,12 @@ private fun CleanHomeScreen(
                         return@Button
                     }
                     val hasMic = ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+                    if (!hasMic) {
+                        micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                        return@Button
+                    }
                     runCatching {
-                        svc.startSession(listenNow = hasMic)
+                        svc.startSession(listenNow = true)
                         sessionOn = svc.sessionOn
                     }.onFailure { err ->
                         sessionOn = false
@@ -402,6 +445,20 @@ private fun CleanHomeScreen(
                 )
             }
 
+            if (!micGranted) {
+                Spacer(Modifier.height(10.dp))
+                OutlinedButton(
+                    onClick = { micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO) },
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    shape = RoundedCornerShape(999.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = Color(0xFFFDECEC),
+                        contentColor = Color(0xFF111111),
+                    ),
+                ) {
+                    Text("السماح بالميكروفون", fontFamily = CairoFont, fontWeight = FontWeight.Bold, color = Color(0xFF111111))
+                }
+            }
             if (!serviceReady) {
                 Spacer(Modifier.height(10.dp))
                 Text(
@@ -529,6 +586,7 @@ private fun CleanSettingsScreen(
     val ctx = LocalContext.current
     var teacher by remember { mutableStateOf(NawafProfileStore.teacherMode(ctx)) }
     var shield by remember { mutableStateOf(NawafProfileStore.privacyShield(ctx)) }
+    var heyNawaf by remember { mutableStateOf(prefs.micMode == "wake" && prefs.customWakeWord.contains("نواف")) }
     var confirmWipe by remember { mutableStateOf(false) }
 
     if (confirmWipe) {
@@ -596,6 +654,17 @@ private fun CleanSettingsScreen(
         Spacer(Modifier.height(12.dp))
         Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFDECEC)), modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
+                CleanToggle("نداء «هاي نواف» (بالخلفية)", heyNawaf) { enabled ->
+                    heyNawaf = enabled
+                    if (enabled) {
+                        prefs.customWakeWord = "هاي نواف"
+                        prefs.micMode = "wake"
+                        AgentService.instance?.armWakeIfEnabled()
+                        Toast.makeText(ctx, "تم تفعيل نداء «هاي نواف»", Toast.LENGTH_SHORT).show()
+                    } else {
+                        prefs.micMode = "live"
+                    }
+                }
                 CleanToggle("وضع المعلّم", teacher) { teacher = it; NawafProfileStore.setTeacherMode(ctx, it) }
                 CleanToggle("درع الخصوصية", shield) { shield = it; NawafProfileStore.setPrivacyShield(ctx, it) }
                 Spacer(Modifier.height(8.dp))

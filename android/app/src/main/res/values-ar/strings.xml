@@ -189,7 +189,7 @@
     <string name="label_listening">الاستماع</string>
     <string name="mic_smart">ذكي</string>
     <string name="mic_smart_full">ضغط ذكي</string>
-    <string name="mic_wake">Hey Jarvis</string>
+    <string name="mic_wake">هاي نواف</string>
     <string name="mic_live">مباشر</string>
     <string name="mic_live_full">استماع مستمر</string>
     <string name="mic_type">كتابة</string>
@@ -260,7 +260,7 @@
     <string name="hint_follow_up">متابعة…</string>
     <string name="btn_send">إرسال</string>
     <string name="overlay_mode_smart">الوضع: ذكي</string>
-    <string name="overlay_mode_wake">الوضع: Hey Jarvis</string>
+    <string name="overlay_mode_wake">الوضع: هاي نواف</string>
     <string name="overlay_mode_live">الوضع: مباشر</string>
     <string name="overlay_mode_type">الوضع: كتابة</string>
     <string name="overlay_chip_smart">ذكي</string>
@@ -431,7 +431,7 @@
     <string name="mic_smart_name">اضغط للتحدث</string>
     <string name="mic_live_about">تحدّث في أي وقت. يبقى نواف إي آي مستمعًا.</string>
     <string name="mic_smart_about">اضغط الكرة أو استمر بالضغط على خفض الصوت للتحدث.</string>
-    <string name="mic_wake_about">قل «Hey Jarvis» للبدء.</string>
+    <string name="mic_wake_about">قل «هاي نواف» للبدء.</string>
     <string name="mic_type_about">يبقى الميكروفون متوقفًا.</string>
     <string name="confirm_ask">اسألني أولًا</string>
     <string name="confirm_ask_about">توافق على الإجراءات الحساسة قبل تنفيذها.</string>
@@ -472,7 +472,7 @@
     <string name="mic_hint_wake_custom_fmt">كلمة التنبيه المخصصة: «%1$s» · يستمع محلياً عند التوفر</string>
     <string name="mic_wake_about_fmt">قل «%1$s» للبدء.</string>
     <string name="label_custom_wake_word">كلمة تنبيه مخصصة</string>
-    <string name="hint_custom_wake_word">الافتراضي: Hey Jarvis (أو اكتب أي عبارة)</string>
+    <string name="hint_custom_wake_word">الافتراضي: هاي نواف (أو اكتب أي عبارة)</string>
     <string name="hint_custom_wake_word_desc">اتركه فارغاً لاستخدام «Hey Jarvis» محلياً. الكلمات المخصصة (عربي أو إنجليزي) تستخدم التعرف الصوتي للنظام.</string>
     <string name="btn_reset">إعادة</string>
     <string name="toast_wake_word_saved_fmt">تم ضبط كلمة التنبيه إلى «%1$s»</string>
