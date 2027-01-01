@@ -48,7 +48,10 @@ class VoiceService : Service() {
         if (hasMic) fgType = fgType or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
         if (wantProjection) fgType = fgType or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
         if (fgType == 0) {
-            L.i("NawafAI", "voice service not started: neither microphone permission nor screen projection active")
+            // Android 12+ throws ForegroundServiceDidNotStartInTimeException if stopSelf() is called
+            // after startForegroundService() without calling startForeground() first.
+            L.i("NawafAI", "voice service exiting: neither mic nor projection active")
+            runCatching { startForeground(1, notification) }
             stopSelf()
             return START_NOT_STICKY
         }
@@ -61,8 +64,12 @@ class VoiceService : Service() {
                 L.i("NawafAI", "voice service failed with type=$fgType (${it.message}); retrying mic-only")
                 if (hasMic && wantProjection) {
                     runCatching { startForeground(1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE) }
-                        .onFailure { stopSelf() }
+                        .onFailure {
+                            runCatching { startForeground(1, notification) }
+                            stopSelf()
+                        }
                 } else {
+                    runCatching { startForeground(1, notification) }
                     stopSelf()
                 }
             }

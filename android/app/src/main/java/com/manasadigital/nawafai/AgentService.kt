@@ -340,10 +340,15 @@ class AgentService : AccessibilityService(), Voice.Listener {
                     screenOffRegistered = true
                 }
             }
-            val vsIntent = Intent(this, VoiceService::class.java)
-                .putExtra(VoiceService.EXTRA_WITH_PROJECTION, withProjection)
-            runCatching { startForegroundService(vsIntent) }
-                .onFailure { L.w(TAG, "foreground service failed: ${it.javaClass.simpleName}: ${it.message}") }
+            val hasMicPerm = checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (hasMicPerm || withProjection) {
+                val vsIntent = Intent(this, VoiceService::class.java)
+                    .putExtra(VoiceService.EXTRA_WITH_PROJECTION, withProjection)
+                runCatching { startForegroundService(vsIntent) }
+                    .onFailure { L.w(TAG, "foreground service failed: ${it.javaClass.simpleName}: ${it.message}") }
+            } else {
+                L.i(TAG, "skipping VoiceService start: no mic permission and no screen projection")
+            }
             runCatching { agent.warm() }
                 .onFailure { L.w(TAG, "agent warm failed: ${it.javaClass.simpleName}") }
             runCatching { apps.preload() }
