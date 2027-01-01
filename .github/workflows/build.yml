@@ -1,0 +1,104 @@
+name: Build Nawaf AI APK
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish APK to GitHub Releases"
+        type: boolean
+        default: true
+      tag_name:
+        description: "Optional release tag (defaults to build-<run_number>)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - name: Checkout Nawaf AI
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+
+      - name: Run unit tests and assemble APK
+        run: |
+          chmod +x gradlew
+          set +e
+          ./gradlew testDebugUnitTest assembleRelease --no-daemon > gradle.log 2>&1
+          RC=$?
+          cat gradle.log
+          if [ $RC -ne 0 ]; then
+            ERR=$(grep -E "e: |ERROR:|FAILURE:|What went wrong:|Could not|Execution failed|FAILED|AssertionError|expected:|but was:" gradle.log | head -n 25 | tr '\n' ' ')
+            echo "::error::Gradle failed ($RC): ${ERR:0:1400}"
+            exit $RC
+          fi
+
+      - name: Prepare APK and SHA-256 checksum
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk NawafAI.apk
+          sha256sum NawafAI.apk > NawafAI.apk.sha256
+          ls -lh NawafAI.apk NawafAI.apk.sha256
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NawafAI-android-${{ github.run_number }}
+          path: |
+            android/NawafAI.apk
+            android/NawafAI.apk.sha256
+
+      - name: Determine release tag
+        id: meta
+        if: >-
+          startsWith(github.ref, 'refs/tags/v') ||
+          (github.event_name == 'workflow_dispatch' && inputs.publish)
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          elif [ -n "${{ inputs.tag_name }}" ]; then
+            TAG="${{ inputs.tag_name }}"
+          else
+            TAG="build-${{ github.run_number }}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        if: >-
+          startsWith(github.ref, 'refs/tags/v') ||
+          (github.event_name == 'workflow_dispatch' && inputs.publish)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: Nawaf AI (نواف إي آي) ${{ steps.meta.outputs.tag }}
+          body: |
+            افتح هذه الصفحة على هاتف أندرويد واضغط **NawafAI.apk** ضمن **Assets** لتنزيله وتثبيته.
+
+            - هوية **نواف إي آي (Manasa Digital)** مع خطوط **Cairo** و**Almarai** ودعم **RTL** عربي كامل
+            - بناء مستقل بالكامل من هذا المستودع
+            - محرك **CostOptimizer** لتقليل استهلاك التوكنز والتكلفة
+            - أوامر أوفلاين، درع خصوصية، وضع سريع، ومقابلة تعارف
+            - تحقق من سلامة الملف عبر `NawafAI.apk.sha256`.
+          files: |
+            android/NawafAI.apk
+            android/NawafAI.apk.sha256
+          make_latest: true
