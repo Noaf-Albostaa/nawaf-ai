@@ -29,10 +29,10 @@ class NawafHomeActivity : Activity() {
 
     private fun dp(v: Float) = (v * resources.displayMetrics.density).toInt()
 
-    private val ink = DivePalette.INK              // #111111
-    private val muted = DivePalette.MUTED          // #6B7280
-    private val red = DivePalette.MANASA_RED       // #E31E24
-    private val cardBg = DivePalette.SOFT_PINK     // #FDECEC
+    private val ink = NawafPalette.INK              // #111111
+    private val muted = NawafPalette.MUTED          // #6B7280
+    private val red = NawafPalette.MANASA_RED       // #E31E24
+    private val cardBg = NawafPalette.SOFT_PINK     // #FDECEC
     private val line = 0x1A111111
 
     private lateinit var status: TextView

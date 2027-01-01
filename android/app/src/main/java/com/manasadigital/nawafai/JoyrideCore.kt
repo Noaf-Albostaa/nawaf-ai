@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicReference
 import java.util.concurrent.locks.LockSupport
 
 /**
- * Universal Android editor safety & navigation rules shared across all PhoneDive providers
+ * Universal Android editor safety & navigation rules shared across all Nawaf AI providers
  * (ported and generalized from `fundotinc/joyride` MIT).
  */
 object EditorSecurity {
@@ -375,7 +375,7 @@ class StimeVideoEncoderFactory(
             params.degradationPreference = RtpParameters.DegradationPreference.MAINTAIN_RESOLUTION
             params.encodings.forEach { it.maxBitrateBps = maxBitrateBps }
             if (!sender.setParameters(params)) {
-                Log.w("PhoneDive", "Using WebRTC default video rate control")
+                Log.w("NawafAI", "Using WebRTC default video rate control")
             }
         }
     }

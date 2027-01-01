@@ -41,7 +41,7 @@ class MediaProjectionStream(private val context: Context) {
         val mgr = context.getSystemService(MediaProjectionManager::class.java) ?: return false
         val mp = runCatching { mgr.getMediaProjection(Activity.RESULT_OK, permissionData) }.getOrNull() ?: return false
         val (capW, capH) = StimeVideoEncoderFactory.captureSize(screenWidth, screenHeight)
-        val ht = HandlerThread("PhoneDive-Projection").apply { start() }
+        val ht = HandlerThread("NawafAI-Projection").apply { start() }
         val handler = Handler(ht.looper)
         val reader = ImageReader.newInstance(capW, capH, PixelFormat.RGBA_8888, 2)
         reader.setOnImageAvailableListener({ r -> drainLatest(r) }, handler)
@@ -57,7 +57,7 @@ class MediaProjectionStream(private val context: Context) {
         mp.registerCallback(callback, handler)
         val vd = runCatching {
             mp.createVirtualDisplay(
-                "PhoneDive-Screen",
+                "NawafAI-Screen",
                 capW,
                 capH,
                 densityDpi.coerceAtLeast(160),
@@ -80,7 +80,7 @@ class MediaProjectionStream(private val context: Context) {
             thread = ht
             stopped.set(false)
         }
-        L.i("PhoneDive", "MediaProjection fast stream started (${capW}x${capH})")
+        L.i("NawafAI", "MediaProjection fast stream started (${capW}x${capH})")
         return true
     }
 

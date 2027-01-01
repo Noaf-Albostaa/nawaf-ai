@@ -32,7 +32,7 @@ import kotlin.math.sin
  * soft pink surface (#FDECEC), and Manasa primary red (#E31E24) as a single strong accent per screen.
  * Typography: Cairo (700/800) for headings, buttons, numbers & Latin; Almarai (400/700) for body text.
  */
-object DivePalette {
+object NawafPalette {
     // Typography & surfaces (Manasa Digital identity)
     const val INK = 0xFF111111.toInt()
     const val DETAIL = 0xFF6B7280.toInt()
@@ -153,43 +153,43 @@ fun View.applySkyElevation(elevationDp: Float, spotTint: Int = 0x330C1E38) {
     }
 }
 
-fun diveCardDrawable(d: Float, radiusDp: Float = 24f, strokeColor: Int = Color.WHITE, fillColor: Int = DivePalette.CARD_FILL): GradientDrawable =
+fun nawafCardDrawable(d: Float, radiusDp: Float = 24f, strokeColor: Int = Color.WHITE, fillColor: Int = NawafPalette.CARD_FILL): GradientDrawable =
     GradientDrawable().apply {
         setColor(fillColor)
         cornerRadius = radiusDp * d
         setStroke((1f * d).toInt().coerceAtLeast(1), strokeColor)
     }
 
-fun diveFieldDrawable(d: Float, radiusDp: Float = 16f, strokeColor: Int = DivePalette.HAIRLINE): GradientDrawable =
+fun nawafFieldDrawable(d: Float, radiusDp: Float = 16f, strokeColor: Int = NawafPalette.HAIRLINE): GradientDrawable =
     GradientDrawable().apply {
-        setColor(DivePalette.FIELD_FILL)
+        setColor(NawafPalette.FIELD_FILL)
         cornerRadius = radiusDp * d
         setStroke((1f * d).toInt().coerceAtLeast(1), strokeColor)
     }
 
-fun diveGradientPill(d: Float, startColor: Int, endColor: Int, radiusDp: Float = 999f, strokeColor: Int = 0x45FFFFFF): GradientDrawable =
+fun nawafGradientPill(d: Float, startColor: Int, endColor: Int, radiusDp: Float = 999f, strokeColor: Int = 0x45FFFFFF): GradientDrawable =
     GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(startColor, endColor)).apply {
         cornerRadius = radiusDp * d
         if (strokeColor != 0) setStroke((1f * d).toInt().coerceAtLeast(1), strokeColor)
     }
 
-fun diveQuietPill(d: Float, radiusDp: Float = 999f): GradientDrawable =
+fun nawafQuietPill(d: Float, radiusDp: Float = 999f): GradientDrawable =
     GradientDrawable().apply {
-        setColor(DivePalette.FIELD_FILL)
+        setColor(NawafPalette.FIELD_FILL)
         cornerRadius = radiusDp * d
         setStroke((1f * d).toInt().coerceAtLeast(1), 0x1D0C1E38)
     }
 
-fun diveBadgeDrawable(d: Float, hue: DivePalette.Hue, radiusDp: Float = 11f): GradientDrawable =
+fun nawafBadgeDrawable(d: Float, hue: NawafPalette.Hue, radiusDp: Float = 11f): GradientDrawable =
     GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(hue.start, hue.end)).apply {
         cornerRadius = radiusDp * d
     }
 
 /**
- * Full-bleed atmospheric sky canvas matching Mobile Dive's FlightSky architecture,
- * colored from PhoneDive's own App Icon (azure zenith, warm sunlight halo, lower cyan mist, whisper of coral).
+ * Full-bleed atmospheric sky canvas (FlightSky architecture),
+ * colored from Nawaf AI's own App Icon (azure zenith, warm sunlight halo, lower cyan mist, whisper of coral).
  */
-class DiveSkyDrawable(var calm: Boolean = false) : Drawable() {
+class NawafSkyDrawable(var calm: Boolean = false) : Drawable() {
     private val basePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val bloomPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var lastW = 0
@@ -209,7 +209,7 @@ class DiveSkyDrawable(var calm: Boolean = false) : Drawable() {
         // Clean dominant white canvas (Manasa rule: white dominates, soft pink whispers).
         baseShader = LinearGradient(
             0f, 0f, 0f, h,
-            intArrayOf(Color.WHITE, Color.WHITE, if (calm) Color.WHITE else DivePalette.SOFT_PINK),
+            intArrayOf(Color.WHITE, Color.WHITE, if (calm) Color.WHITE else NawafPalette.SOFT_PINK),
             floatArrayOf(0f, 0.78f, 1f),
             Shader.TileMode.CLAMP,
         )
@@ -272,8 +272,8 @@ class DiveSkyDrawable(var calm: Boolean = false) : Drawable() {
     override fun getOpacity(): Int = PixelFormat.OPAQUE
 }
 
-/** Shared Origami Paper Glider vector painter (directly matching PhoneDive's App Icon). */
-internal object DiveGliderPainter {
+/** Shared Origami Paper Glider vector painter (directly matching Nawaf AI's App Icon). */
+internal object NawafGliderPainter {
     private val path = Path()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -367,21 +367,21 @@ internal object DiveGliderPainter {
     }
 }
 
-/** Crisp vector header wordmark emblem showing PhoneDive's Origami Glider. */
-class DiveGliderView(context: Context) : View(context) {
+/** Crisp vector header wordmark emblem showing Nawaf AI's Origami Glider. */
+class NawafGliderView(context: Context) : View(context) {
     override fun onDraw(canvas: Canvas) {
         val side = min(width, height).toFloat()
         if (side <= 0f) return
-        DiveGliderPainter.draw(canvas, (width - side) / 2f, (height - side) / 2f, side, outlined = true)
+        NawafGliderPainter.draw(canvas, (width - side) / 2f, (height - side) / 2f, side, outlined = true)
     }
 }
 
 /**
- * Floating 6-lobe scalloped glass cloud emblem inspired by Mobile Dive's FlightCloud,
- * rendered in PhoneDive's AppIcon sky-blue, sunlit gold, and coral-amber palette with
+ * Floating 6-lobe scalloped glass cloud emblem (FlightCloud),
+ * rendered in Nawaf AI's AppIcon sky-blue, sunlit gold, and coral-amber palette with
  * the Origami Paper Glider floating inside. Gently hovers at rest and spins on tap.
  */
-class DiveCloudView(context: Context) : View(context) {
+class NawafCloudView(context: Context) : View(context) {
     var live: Boolean = false
         set(value) {
             if (field != value) {
@@ -527,9 +527,9 @@ class DiveCloudView(context: Context) : View(context) {
         canvas.clipPath(cloudPath)
 
         val baseColors = when {
-            alert -> intArrayOf(DivePalette.SUN_GOLD, DivePalette.CORAL, DivePalette.CORAL_DEEP)
-            live -> intArrayOf(0xFF4CEBD6.toInt(), DivePalette.SEA_LIGHT, DivePalette.SKY_BLUE, DivePalette.SUN_GOLD)
-            else -> intArrayOf(0xFF62D8FF.toInt(), DivePalette.SKY_BLUE, DivePalette.SKY_DEEP, 0xFFFCAB70.toInt())
+            alert -> intArrayOf(NawafPalette.SUN_GOLD, NawafPalette.CORAL, NawafPalette.CORAL_DEEP)
+            live -> intArrayOf(0xFF4CEBD6.toInt(), NawafPalette.SEA_LIGHT, NawafPalette.SKY_BLUE, NawafPalette.SUN_GOLD)
+            else -> intArrayOf(0xFF62D8FF.toInt(), NawafPalette.SKY_BLUE, NawafPalette.SKY_DEEP, 0xFFFCAB70.toInt())
         }
         fillPaint.shader = LinearGradient(left, top, left + side, top + side, baseColors, null, Shader.TileMode.CLAMP)
         canvas.drawRect(left, top, left + side, top + side, fillPaint)
@@ -606,7 +606,7 @@ class DiveCloudView(context: Context) : View(context) {
             canvas.drawLine(cx + dx, cy - h3, cx + dx, cy + h3, symbolPaint)
         } else {
             val gliderSize = side * 0.60f
-            DiveGliderPainter.draw(canvas, cx - gliderSize / 2f - side * 0.01f, cy - gliderSize / 2f + side * 0.01f, gliderSize, outlined = false)
+            NawafGliderPainter.draw(canvas, cx - gliderSize / 2f - side * 0.01f, cy - gliderSize / 2f + side * 0.01f, gliderSize, outlined = false)
         }
         canvas.restoreToCount(rootSave)
     }

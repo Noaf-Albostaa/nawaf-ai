@@ -115,7 +115,7 @@ class Overlay(private val svc: AgentService) {
         ).apply {
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             setFitInsetsTypes(0)
-            title = "PhoneDive canvas"
+            title = "Nawaf AI canvas"
         }
         wm.addView(canvasView, full)
         val (_, h) = svc.screen.size()
@@ -130,7 +130,7 @@ class Overlay(private val svc: AgentService) {
             y = (h * 0.62f).toInt()
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             setFitInsetsTypes(0)
-            title = "PhoneDive pill"
+            title = "Nawaf AI pill"
         }
         wm.addView(pill, pillParams)
     }
@@ -176,7 +176,7 @@ class Overlay(private val svc: AgentService) {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             y = dp(42f).toInt()
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-            title = "PhoneDive session end"
+            title = "Nawaf AI session end"
         }
         runCatching {
             wm.addView(notice, lp)
@@ -191,7 +191,7 @@ class Overlay(private val svc: AgentService) {
         runCatching { if (view.parent != null) wm.removeViewImmediate(view) }
     }
 
-    // ---- Smart Anchored Movable Answer Card (ported from Freedive AnswerPlacement + AnswerOverlay) ----
+    // ---- Smart Anchored Movable Answer Card ----
 
     @SuppressLint("ClickableViewAccessibility")
     fun showAnswer(text: String, anchorBounds: Rect? = null, onFollowUp: (String) -> Unit) = main.post {
@@ -244,7 +244,7 @@ class Overlay(private val svc: AgentService) {
         }
         header.addView(grabWrap)
         header.addView(smallBtn(uiRes.getString(R.string.btn_copy)) {
-            svc.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("PhoneDive", text))
+            svc.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("NawafAI", text))
             Toast.makeText(svc, uiRes.getString(R.string.toast_copied), Toast.LENGTH_SHORT).show()
         })
         header.addView(View(svc), LinearLayout.LayoutParams(dp(6f).toInt(), 1))
@@ -314,7 +314,7 @@ class Overlay(private val svc: AgentService) {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             y = if (placeAtTop) dp(72f).toInt() else (sh * 0.70f).toInt()
             softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN
-            title = "PhoneDive answer"
+            title = "Nawaf AI answer"
         }
 
         // Drag header to reposition anywhere vertically.
@@ -528,7 +528,7 @@ class Overlay(private val svc: AgentService) {
             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             y = dp(90f).toInt()
             softInputMode = WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN
-            title = "PhoneDive command bar"
+            title = "Nawaf AI command bar"
         }
         runCatching { wm.addView(box, params); commandBar = box; input.requestFocus() }
     }
@@ -602,7 +602,7 @@ class Overlay(private val svc: AgentService) {
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT,
-        ).apply { gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL; y = dp(120f).toInt(); title = "PhoneDive confirm" }
+        ).apply { gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL; y = dp(120f).toInt(); title = "Nawaf AI confirm" }
         runCatching { wm.addView(box, p); confirmCard = box }
 
         if (isAuto) {
@@ -947,7 +947,7 @@ class Overlay(private val svc: AgentService) {
                 again = true
             }
 
-            // 6. Cute PhoneDive Sunny Sky Glider Cursor + Soft Contrail Ribbon + Tap Sparkles
+            // 6. Cute Nawaf AI Sunny Sky Glider Cursor + Soft Contrail Ribbon + Tap Sparkles
             trail.removeAll { now - it.third > 240 }
             if (trail.size >= 2) {
                 for (i in 1 until trail.size) {
@@ -984,14 +984,14 @@ class Overlay(private val svc: AgentService) {
             if (cx >= 0 && cursorAlpha > 0f) {
                 if (now - lastMove > CURSOR_IDLE_MS) cursorAlpha = (cursorAlpha - 0.05f).coerceAtLeast(0f)
                 val flipX = if (cx + cursorW > width - dp(4f)) -1f else 1f
-                val bottomDive = if (cy + cursorH > height - dp(4f)) -75f else 0f
+                val bottomTilt = if (cy + cursorH > height - dp(4f)) -75f else 0f
                 val a = (255 * cursorAlpha).toInt()
                 val bmp = cursorBitmap
                 canvas.save()
                 canvas.translate(cx, cy)
                 if (bmp != null) {
                     canvas.scale(flipX * cursorScale, cursorScale)
-                    canvas.rotate(bottomDive + cursorTilt * flipX)
+                    canvas.rotate(bottomTilt + cursorTilt * flipX)
                     cursorShadowPaint.alpha = a
                     canvas.drawCircle(cursorW * 0.46f, cursorH * 0.56f, cursorW * 0.42f, cursorShadowPaint)
                     cursorDest.set(

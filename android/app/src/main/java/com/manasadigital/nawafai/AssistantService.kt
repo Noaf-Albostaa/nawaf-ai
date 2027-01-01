@@ -9,20 +9,20 @@ import android.service.voice.VoiceInteractionSessionService
 
 /**
  * Android Default Digital Assistant (`RoleManager.ROLE_ASSISTANT`).
- * Hold Power button or swipe up from screen corner in ANY app to summon PhoneDive immediately!
+ * Hold Power button or swipe up from screen corner in ANY app to summon Nawaf AI immediately!
  */
-class PhoneDiveVoiceInteractionService : VoiceInteractionService() {
+class NawafVoiceInteractionService : VoiceInteractionService() {
     override fun onReady() {
         super.onReady()
-        L.i("PhoneDive", "Default Assistant service ready")
+        L.i("NawafAI", "Default Assistant service ready")
     }
 }
 
-class PhoneDiveAssistSessionService : VoiceInteractionSessionService() {
-    override fun onNewSession(args: Bundle?): VoiceInteractionSession = PhoneDiveAssistSession(this)
+class NawafAssistSessionService : VoiceInteractionSessionService() {
+    override fun onNewSession(args: Bundle?): VoiceInteractionSession = NawafAssistSession(this)
 }
 
-class PhoneDiveAssistSession(context: Context) : VoiceInteractionSession(context) {
+class NawafAssistSession(context: Context) : VoiceInteractionSession(context) {
     override fun onShow(args: Bundle?, showFlags: Int) {
         super.onShow(args, showFlags)
         val svc = AgentService.instance

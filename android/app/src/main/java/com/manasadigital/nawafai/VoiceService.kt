@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** A foreground service of type microphone / mediaProjection so Android lets PhoneDive listen and capture while another app is in front. */
+/** A foreground service of type microphone / mediaProjection so Android lets Nawaf AI listen and capture while another app is in front. */
 class VoiceService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -48,7 +48,7 @@ class VoiceService : Service() {
         if (hasMic) fgType = fgType or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
         if (wantProjection) fgType = fgType or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
         if (fgType == 0) {
-            L.i("PhoneDive", "voice service not started: neither microphone permission nor screen projection active")
+            L.i("NawafAI", "voice service not started: neither microphone permission nor screen projection active")
             stopSelf()
             return START_NOT_STICKY
         }
@@ -58,7 +58,7 @@ class VoiceService : Service() {
             }
             .onFailure {
                 projectionFgsReady.value = false
-                L.i("PhoneDive", "voice service failed with type=$fgType (${it.message}); retrying mic-only")
+                L.i("NawafAI", "voice service failed with type=$fgType (${it.message}); retrying mic-only")
                 if (hasMic && wantProjection) {
                     runCatching { startForeground(1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE) }
                         .onFailure { stopSelf() }

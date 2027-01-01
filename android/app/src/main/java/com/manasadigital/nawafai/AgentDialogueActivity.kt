@@ -72,7 +72,7 @@ class AgentDialogueActivity : Activity() {
 
         // Header
         root.addView(heading("حوار وكيل لوكيل", 30f))
-        root.addView(body("مساعدك يتحاور مع مساعد صديقك كتابياً، وتسمعان الحوار بصوتين محلياً.", 14f, DivePalette.MUTED).apply {
+        root.addView(body("مساعدك يتحاور مع مساعد صديقك كتابياً، وتسمعان الحوار بصوتين محلياً.", 14f, NawafPalette.MUTED).apply {
             setPadding(0, dp(4f), 0, dp(12f))
         })
 
@@ -137,12 +137,12 @@ class AgentDialogueActivity : Activity() {
                 text = label
                 textSize = 12.5f
                 isAllCaps = false
-                setTextColor(if (active) Color.WHITE else DivePalette.INK)
+                setTextColor(if (active) Color.WHITE else NawafPalette.INK)
                 typeface = NawafType.heading(this@AgentDialogueActivity, extraBold = active)
-                background = diveGradientPill(
+                background = nawafGradientPill(
                     resources.displayMetrics.density,
-                    if (active) DivePalette.INK else DivePalette.SOFT_PINK,
-                    if (active) DivePalette.INK else DivePalette.SOFT_PINK,
+                    if (active) NawafPalette.INK else NawafPalette.SOFT_PINK,
+                    if (active) NawafPalette.INK else NawafPalette.SOFT_PINK,
                     strokeColor = 0,
                 )
                 setPadding(dp(4f), dp(8f), dp(4f), dp(8f))
@@ -155,8 +155,8 @@ class AgentDialogueActivity : Activity() {
         // My invite code card
         val codeCard = pinkCard()
         codeCard.addView(heading("رمز دعوتك الخاص", 18f))
-        codeCard.addView(body("شارك هذا الرمز مع صديقك ليضيفك إلى قائمة أصدقائه.", 13f, DivePalette.MUTED))
-        val codeText = heading(prefs.dialogueInviteCode, 26f, DivePalette.MANASA_RED).apply {
+        codeCard.addView(body("شارك هذا الرمز مع صديقك ليضيفك إلى قائمة أصدقائه.", 13f, NawafPalette.MUTED))
+        val codeText = heading(prefs.dialogueInviteCode, 26f, NawafPalette.MANASA_RED).apply {
             setPadding(0, dp(8f), 0, dp(8f))
         }
         codeCard.addView(codeText)
@@ -192,12 +192,12 @@ class AgentDialogueActivity : Activity() {
         contentContainer.addView(heading("قائمة الأصدقاء", 20f).apply { setPadding(0, dp(6f), 0, dp(6f)) })
         val friends = friendStore.loadAll()
         if (friends.isEmpty()) {
-            contentContainer.addView(body("لا يوجد أصدقاء بعد — أضف صديقاً برمز دعوته لبدء أول حوار.", 14f, DivePalette.MUTED))
+            contentContainer.addView(body("لا يوجد أصدقاء بعد — أضف صديقاً برمز دعوته لبدء أول حوار.", 14f, NawafPalette.MUTED))
         } else {
             for (f in friends) {
                 val row = pinkCard()
                 row.addView(heading(f.displayName, 17f))
-                row.addView(body("الرمز: ${f.inviteCode} · اللغة: ${f.language}", 13f, DivePalette.MUTED))
+                row.addView(body("الرمز: ${f.inviteCode} · اللغة: ${f.language}", 13f, NawafPalette.MUTED))
                 val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 actions.addView(primaryBtn("ابدأ حواراً") { promptNewDialogue(f) },
                     LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6f) })
@@ -354,13 +354,13 @@ class AgentDialogueActivity : Activity() {
     private fun renderLiveTab() {
         val s = activeSession
         if (s == null) {
-            contentContainer.addView(body("لا يوجد حوار نشط حالياً. اختر صديقاً من تبويب «الأصدقاء» لبدء حوار.", 15f, DivePalette.MUTED))
+            contentContainer.addView(body("لا يوجد حوار نشط حالياً. اختر صديقاً من تبويب «الأصدقاء» لبدء حوار.", 15f, NawafPalette.MUTED))
             return
         }
 
         val statusCard = pinkCard()
         statusCard.addView(heading("الهدف: ${s.goal}", 18f))
-        statusCard.addView(body("مع: ${s.friendName} · الحالة: ${statusArabic(s.status)} · الجولة: ${s.messages.size}/${s.maxRounds}", 13f, DivePalette.MUTED))
+        statusCard.addView(body("مع: ${s.friendName} · الحالة: ${statusArabic(s.status)} · الجولة: ${s.messages.size}/${s.maxRounds}", 13f, NawafPalette.MUTED))
         contentContainer.addView(statusCard, cardLp())
 
         // Live controls: Stop / Mute / Intervene
@@ -411,8 +411,8 @@ class AgentDialogueActivity : Activity() {
         // Transcript
         for (m in s.messages) {
             val bubble = pinkCard()
-            bubble.addView(heading(m.senderLabel, 14f, if (m.isMine) DivePalette.MANASA_RED else DivePalette.INK))
-            bubble.addView(body(m.displayText("ar"), 15f, DivePalette.INK))
+            bubble.addView(heading(m.senderLabel, 14f, if (m.isMine) NawafPalette.MANASA_RED else NawafPalette.INK))
+            bubble.addView(body(m.displayText("ar"), 15f, NawafPalette.INK))
             contentContainer.addView(bubble, cardLp())
         }
 
@@ -421,7 +421,7 @@ class AgentDialogueActivity : Activity() {
             val sumCard = pinkCard()
             sumCard.addView(heading("الملخص النهائي", 18f))
             if (!s.agreedSummary.isNullOrBlank()) {
-                sumCard.addView(body("الاتفاق: ${s.agreedSummary}", 14f, DivePalette.INK))
+                sumCard.addView(body("الاتفاق: ${s.agreedSummary}", 14f, NawafPalette.INK))
                 sumCard.addView(primaryBtn("إضافة الموعد للتقويم") {
                     val calIntent = Intent(Intent.ACTION_INSERT)
                         .setData(CalendarContract.Events.CONTENT_URI)
@@ -431,7 +431,7 @@ class AgentDialogueActivity : Activity() {
                 }, fieldLp())
             }
             if (!s.openItems.isNullOrBlank()) {
-                sumCard.addView(body("ملاحظة / ما بقي مفتوحاً: ${s.openItems}", 14f, DivePalette.MANASA_RED))
+                sumCard.addView(body("ملاحظة / ما بقي مفتوحاً: ${s.openItems}", 14f, NawafPalette.MANASA_RED))
             }
             contentContainer.addView(sumCard, cardLp())
         }
@@ -445,7 +445,7 @@ class AgentDialogueActivity : Activity() {
         }
         val card = pinkCard()
         card.addView(heading("إعدادات المشاركة والخصوصية", 18f))
-        card.addView(body("كل المعلومات الحساسة مغلقة افتراضياً لحمايتك.", 13f, DivePalette.MUTED))
+        card.addView(body("كل المعلومات الحساسة مغلقة افتراضياً لحمايتك.", 13f, NawafPalette.MUTED))
         card.addView(policyToggle("الأوقات الفاضية فقط (بدون سبب)", policy.shareFreeTimeSlots) { savePolicy(policy.copy(shareFreeTimeSlots = it)) })
         card.addView(policyToggle("سبب الانشغال", policy.shareBusyReasons) { savePolicy(policy.copy(shareBusyReasons = it)) })
         card.addView(policyToggle("الموقع الجغرافي", policy.shareLocation) { savePolicy(policy.copy(shareLocation = it)) })
@@ -459,14 +459,14 @@ class AgentDialogueActivity : Activity() {
     private fun renderHistoryTab() {
         val list = historyStore.loadAll()
         if (list.isEmpty()) {
-            contentContainer.addView(body("سجل الحوارات فارغ حالياً.", 15f, DivePalette.MUTED))
+            contentContainer.addView(body("سجل الحوارات فارغ حالياً.", 15f, NawafPalette.MUTED))
             return
         }
         for (s in list) {
             val card = pinkCard()
             card.addView(heading("${s.friendName} — ${statusArabic(s.status)}", 16f))
-            card.addView(body(s.goal, 14f, DivePalette.INK))
-            if (!s.openItems.isNullOrBlank()) card.addView(body(s.openItems, 12.5f, DivePalette.MUTED))
+            card.addView(body(s.goal, 14f, NawafPalette.INK))
+            if (!s.openItems.isNullOrBlank()) card.addView(body(s.openItems, 12.5f, NawafPalette.MUTED))
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             row.addView(quietBtn("فتح") { activeSession = s; currentTab = "live"; render() },
                 LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6f) })
@@ -480,7 +480,7 @@ class AgentDialogueActivity : Activity() {
     private fun renderSettingsTab() {
         val card = pinkCard()
         card.addView(heading("ربط Supabase المجاني", 18f))
-        card.addView(body("بدون خادم مدفوع: أدخل رابط مشروعك المجاني ومفتاح Anon لتبادل الرسائل بين الأجهزة. راجع README.md لخطوات الإعداد.", 13f, DivePalette.MUTED))
+        card.addView(body("بدون خادم مدفوع: أدخل رابط مشروعك المجاني ومفتاح Anon لتبادل الرسائل بين الأجهزة. راجع README.md لخطوات الإعداد.", 13f, NawafPalette.MUTED))
         val urlIn = inputField("https://xxxx.supabase.co").apply { setText(prefs.supabaseUrl) }
         val keyIn = inputField("Supabase Anon Key").apply { setText(prefs.supabaseAnonKey) }
         card.addView(urlIn, fieldLp())
@@ -503,14 +503,14 @@ class AgentDialogueActivity : Activity() {
         AgentDialogueProtocol.Status.DECLINED -> "مرفوض من الطرف الثاني"
     }
 
-    private fun heading(text: String, sizeSp: Float, color: Int = DivePalette.INK) = TextView(this).apply {
+    private fun heading(text: String, sizeSp: Float, color: Int = NawafPalette.INK) = TextView(this).apply {
         this.text = text
         textSize = sizeSp
         setTextColor(color)
         typeface = NawafType.heading(this@AgentDialogueActivity, extraBold = true)
     }
 
-    private fun body(text: String, sizeSp: Float, color: Int = DivePalette.INK) = TextView(this).apply {
+    private fun body(text: String, sizeSp: Float, color: Int = NawafPalette.INK) = TextView(this).apply {
         this.text = text
         textSize = sizeSp
         setTextColor(color)
@@ -520,17 +520,17 @@ class AgentDialogueActivity : Activity() {
     private fun pinkCard() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
-        background = diveCardDrawable(resources.displayMetrics.density, 16f, 0x1AE31E24, DivePalette.SOFT_PINK)
+        background = nawafCardDrawable(resources.displayMetrics.density, 16f, 0x1AE31E24, NawafPalette.SOFT_PINK)
     }
 
     private fun inputField(hintText: String) = EditText(this).apply {
         hint = hintText
         textSize = 15f
-        setTextColor(DivePalette.INK)
-        setHintTextColor(DivePalette.MUTED)
+        setTextColor(NawafPalette.INK)
+        setHintTextColor(NawafPalette.MUTED)
         typeface = NawafType.body(this@AgentDialogueActivity, bold = false)
         setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
-        background = diveFieldDrawable(resources.displayMetrics.density, 12f)
+        background = nawafFieldDrawable(resources.displayMetrics.density, 12f)
     }
 
     private fun primaryBtn(label: String, onClick: () -> Unit) = Button(this).apply {
@@ -539,7 +539,7 @@ class AgentDialogueActivity : Activity() {
         isAllCaps = false
         setTextColor(Color.WHITE)
         typeface = NawafType.heading(this@AgentDialogueActivity, extraBold = true)
-        background = diveGradientPill(resources.displayMetrics.density, DivePalette.MANASA_RED, DivePalette.MANASA_RED, strokeColor = 0)
+        background = nawafGradientPill(resources.displayMetrics.density, NawafPalette.MANASA_RED, NawafPalette.MANASA_RED, strokeColor = 0)
         setPadding(dp(14f), dp(10f), dp(14f), dp(10f))
         setOnClickListener { onClick() }
     }
@@ -548,9 +548,9 @@ class AgentDialogueActivity : Activity() {
         text = label
         textSize = 14f
         isAllCaps = false
-        setTextColor(DivePalette.INK)
+        setTextColor(NawafPalette.INK)
         typeface = NawafType.heading(this@AgentDialogueActivity, extraBold = false)
-        background = diveQuietPill(resources.displayMetrics.density)
+        background = nawafQuietPill(resources.displayMetrics.density)
         setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
         setOnClickListener { onClick() }
     }
@@ -559,7 +559,7 @@ class AgentDialogueActivity : Activity() {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         setPadding(0, dp(6f), 0, dp(6f))
-        addView(body(label, 14f, DivePalette.INK), LinearLayout.LayoutParams(0, -2, 1f))
+        addView(body(label, 14f, NawafPalette.INK), LinearLayout.LayoutParams(0, -2, 1f))
         addView(Switch(this@AgentDialogueActivity).apply {
             isChecked = initial
             setOnCheckedChangeListener { _, checked -> onChange(checked) }

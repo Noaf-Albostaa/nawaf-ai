@@ -25,13 +25,13 @@ object SkydiveGate {
     private val strokeParts = setOf("computer.move", "computer.drag", "computer.release")
 
     /**
-     * The model may not tap or type in PhoneDive itself, because it could change the owner's settings.
+     * The model may not tap or type in Nawaf AI itself, because it could change the owner's settings.
      * [leaves] is true for actions that only go to another place: open an app, Home, recent apps.
      */
     fun target(app: String?, own: String, leaves: Boolean): String? = when {
         leaves -> null
         app == null -> "no app is in front"
-        app == own -> "PhoneDive itself is in front"
+        app == own -> "Nawaf AI itself is in front"
         app == "com.android.systemui" -> "a system window is in front"
         else -> null
     }
@@ -43,7 +43,7 @@ object SkydiveGate {
  * so later cases are found in the picture.
  */
 object HiddenScreen {
-    /** Android's message and the PhoneDive button cover about 6% of the measured part. */
+    /** Android's message and the Nawaf AI button cover about 6% of the measured part. */
     const val BLACK_SHARE = 0.90
     private const val BLACK_LUMA = 18
 

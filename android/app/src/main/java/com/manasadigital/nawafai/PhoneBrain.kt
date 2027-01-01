@@ -24,7 +24,7 @@ data class NotifItem(
  * Opt-in "Phone Brain" Notification Listener.
  * Keeps a small rolling ring buffer of recent notifications in RAM only (never written to disk).
  */
-class PhoneDiveNotificationService : NotificationListenerService() {
+class NawafNotificationService : NotificationListenerService() {
     override fun onListenerConnected() {
         PhoneBrain.connected = true
         runCatching {
@@ -120,7 +120,7 @@ object PhoneBrain {
 
     fun isEnabled(context: Context): Boolean {
         val flat = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners") ?: return false
-        val me = ComponentName(context, PhoneDiveNotificationService::class.java).flattenToString()
+        val me = ComponentName(context, NawafNotificationService::class.java).flattenToString()
         return flat.split(':').any { it.equals(me, true) || it.contains(context.packageName) }
     }
 
@@ -138,7 +138,7 @@ object PhoneBrain {
 
     @Synchronized fun formatNotifications(limit: Int = 10): String {
         val list = items.take(limit)
-        if (list.isEmpty()) return if (connected) "(no recent notifications)" else "(notification access is off in PhoneDive settings)"
+        if (list.isEmpty()) return if (connected) "(no recent notifications)" else "(notification access is off in Nawaf AI settings)"
         val fmt = SimpleDateFormat("HH:mm", Locale.US)
         return list.joinToString("\n") { n ->
             "[${fmt.format(Date(n.postedAt))}] ${n.app}: ${n.title} — ${n.text}"

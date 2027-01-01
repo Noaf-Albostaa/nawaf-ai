@@ -8,7 +8,7 @@ import org.junit.Test
 
 class UpdatesTest {
     @Test fun readsTheVersionFromTheRedirect() {
-        assertEquals("1.0.5", Updates.versionIn("https://github.com/tamtom/phonedive/releases/tag/v1.0.5"))
+        assertEquals("1.0.5", Updates.versionIn("https://github.com/Noaf-Albostaa/nawaf-ai/releases/tag/v1.0.5"))
         assertNull(Updates.versionIn("https://github.com/login"))
         assertNull(Updates.versionIn(null))
     }

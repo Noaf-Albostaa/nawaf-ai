@@ -4,6 +4,6 @@
     android:targetCellWidth="2"
     android:targetCellHeight="1"
     android:updatePeriodMillis="0"
-    android:initialLayout="@layout/widget_phonedive"
+    android:initialLayout="@layout/widget_nawaf"
     android:resizeMode="horizontal"
     android:widgetCategory="home_screen" />

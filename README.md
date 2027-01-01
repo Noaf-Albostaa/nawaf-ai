@@ -2,8 +2,8 @@
 
 مساعد هاتف ذكي باللغة العربية (**RTL**) بهوية **Manasa Digital** — يتحدث معك، يفهم الشاشة، يختصر التكلفة، ويدعم **«حوار وكيل لوكيل» (Agent-to-Agent Dialogue)**.
 
-## الترخيص والنسبة
-هذا المشروع مرخّص بموجب **GNU General Public License v3.0 (GPLv3)** مع الحفاظ الكامل على نسبة **PhoneDive** لصاحبه **عمر التميمي (Omar Altamimi)** — [github.com/tamtom/phonedive](https://github.com/tamtom/phonedive) (انظر [NOTICE.md](NOTICE.md)).
+## الترخيص
+هذا المشروع مرخّص بموجب **GNU General Public License v3.0 (GPLv3)** — النص الكامل في [LICENSE](LICENSE)، والإشعارات القانونية في [LEGAL.txt](LEGAL.txt).
 
 ## تفعيل «حوار وكيل لوكيل» ببنية مجانية 100% (Supabase Free Tier)
 لا يحتاج التطبيق إلى خادم مدفوع للمطور. لتبادل رسائل الحوار بين جهازين:

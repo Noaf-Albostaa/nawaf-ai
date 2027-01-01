@@ -25,10 +25,10 @@ class OnboardingActivity : Activity() {
 
     private fun dp(v: Float) = (v * resources.displayMetrics.density).toInt()
 
-    private val ink = DivePalette.INK              // #111111
-    private val muted = DivePalette.MUTED          // #6B7280
-    private val accent = DivePalette.MANASA_RED    // #E31E24
-    private val fieldBg = DivePalette.SOFT_PINK    // #FDECEC
+    private val ink = NawafPalette.INK              // #111111
+    private val muted = NawafPalette.MUTED          // #6B7280
+    private val accent = NawafPalette.MANASA_RED    // #E31E24
+    private val fieldBg = NawafPalette.SOFT_PINK    // #FDECEC
 
     private lateinit var nameInput: EditText
     private lateinit var ageInput: EditText

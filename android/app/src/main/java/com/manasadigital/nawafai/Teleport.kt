@@ -154,7 +154,7 @@ object Teleport {
         return if (res.ok) res else launch(ctx, Intent(Intent.ACTION_VIEW, Uri.parse(url)), "opened WhatsApp chat for $digits")
     }
 
-    /** Launches an app's native Android ACTION_SEARCH activity when exported (Freedive AppSearch parity!). */
+    /** Launches an app's native Android ACTION_SEARCH activity when exported. */
     fun nativeAppSearch(ctx: Context, comp: ComponentName, query: String): Boolean {
         val search = Intent(Intent.ACTION_SEARCH)
             .setPackage(comp.packageName)

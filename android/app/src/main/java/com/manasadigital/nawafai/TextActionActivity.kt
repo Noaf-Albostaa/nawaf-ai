@@ -70,32 +70,32 @@ class TextActionActivity : Activity() {
             background = GradientDrawable().apply {
                 cornerRadius = dp(22f).toFloat()
                 setColor(Color.WHITE)
-                setStroke(dp(1f), DivePalette.HAIRLINE)
+                setStroke(dp(1f), NawafPalette.HAIRLINE)
             }
         }
         card.addView(TextView(this).apply {
             text = "شارك إلى نواف إي آي"
             textSize = 20f
-            setTextColor(DivePalette.INK)
+            setTextColor(NawafPalette.INK)
             typeface = NawafType.heading(this@TextActionActivity, extraBold = true)
         })
         card.addView(TextView(this).apply {
             text = if (content.length > 180) content.take(180) + "…" else content
             textSize = 14f
-            setTextColor(DivePalette.MUTED)
+            setTextColor(NawafPalette.MUTED)
             typeface = NawafType.body(this@TextActionActivity, bold = false)
             setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
             background = GradientDrawable().apply {
                 cornerRadius = dp(12f).toFloat()
-                setColor(DivePalette.SOFT_PINK)
+                setColor(NawafPalette.SOFT_PINK)
             }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10f); bottomMargin = dp(14f) })
 
         val scam = ScamGuard.analyze(content)
         val badgeColor = when (scam.level) {
-            ScamGuard.Level.SAFE -> DivePalette.INK
+            ScamGuard.Level.SAFE -> NawafPalette.INK
             ScamGuard.Level.SUSPICIOUS -> 0xFFB45309.toInt()
-            ScamGuard.Level.HIGH_RISK -> DivePalette.MANASA_RED
+            ScamGuard.Level.HIGH_RISK -> NawafPalette.MANASA_RED
         }
         card.addView(TextView(this).apply {
             text = ScamGuard.formatArabicVerdict(scam)
@@ -105,7 +105,7 @@ class TextActionActivity : Activity() {
             setPadding(dp(10f), dp(8f), dp(10f), dp(8f))
             background = GradientDrawable().apply {
                 cornerRadius = dp(10f).toFloat()
-                setColor(DivePalette.SOFT_PINK)
+                setColor(NawafPalette.SOFT_PINK)
             }
         }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
 
@@ -153,11 +153,11 @@ class TextActionActivity : Activity() {
         text = label
         textSize = 14f
         isAllCaps = false
-        setTextColor(if (primary) Color.WHITE else DivePalette.INK)
+        setTextColor(if (primary) Color.WHITE else NawafPalette.INK)
         typeface = NawafType.heading(this@TextActionActivity, extraBold = primary)
         background = GradientDrawable().apply {
             cornerRadius = dp(999f).toFloat()
-            setColor(if (primary) DivePalette.MANASA_RED else DivePalette.SOFT_PINK)
+            setColor(if (primary) NawafPalette.MANASA_RED else NawafPalette.SOFT_PINK)
         }
         setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
         setOnClickListener { onClick() }

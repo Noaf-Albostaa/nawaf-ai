@@ -44,7 +44,7 @@ class ScreenShareCapturer(
         size = width to height
         display = checkNotNull(
             shared.createVirtualDisplay(
-                "PhoneDive-Skydive", width, height, DPI,
+                "NawafAI-Skydive", width, height, DPI,
                 DisplayManager.VIRTUAL_DISPLAY_FLAG_PUBLIC or DisplayManager.VIRTUAL_DISPLAY_FLAG_PRESENTATION,
                 target, null, null,
             )

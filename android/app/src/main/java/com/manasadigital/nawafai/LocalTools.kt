@@ -14,7 +14,7 @@ import java.util.Locale
 import kotlin.math.abs
 
 /**
- * Zero-LLM, 0ms offline phone tools (inspired by Freedive's Calculations/Conversions/WorldClock/DeviceAnswers)
+ * Zero-LLM, 0ms offline phone tools (calculations, conversions, world clock, device answers)
  * with full Arabic + English support.
  */
 object LocalTools {

@@ -460,7 +460,7 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
     }
 
     companion object {
-        const val TAG = "PhoneDive"
+        const val TAG = "NawafAI"
         private const val NEAR_FIELD_RMS = 4.2f
         private const val ENGINE_NONE = 0
         private const val ENGINE_GEMINI = 1
@@ -470,7 +470,7 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
         /** After a Gemini failure the Android recognizer does the work for this time. */
         private const val GEMINI_BLOCK_MS = 60_000L
         private val BASE_VOCABULARY = listOf(
-            "PhoneDive", "ChatGPT", "Gemini", "DeepSeek", "Claude", "WhatsApp", "YouTube", "Play Store", "Google Play",
+            "Nawaf AI", "ChatGPT", "Gemini", "DeepSeek", "Claude", "WhatsApp", "YouTube", "Play Store", "Google Play",
             "Gmail", "Instagram", "TikTok", "Telegram", "Google Maps", "Chrome", "Spotify", "Netflix", "Snapchat",
             "Facebook", "LinkedIn", "Wi-Fi", "Bluetooth",
         )

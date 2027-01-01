@@ -38,7 +38,7 @@
             </intent-filter>
         </activity>
 
-        <!-- شاشة PhoneDive الأصلية: إعدادات متقدمة ومزوّدون -->
+        <!-- شاشة Nawaf AI الأصلية: إعدادات متقدمة ومزوّدون -->
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize"/>
 
@@ -116,7 +116,7 @@
         </service>
 
         <!-- Default Android Assistant (hold Power / swipe corner from anywhere) -->
-        <service android:name=".PhoneDiveVoiceInteractionService" android:exported="true"
+        <service android:name=".NawafVoiceInteractionService" android:exported="true"
             android:label="@string/app_name"
             android:permission="android.permission.BIND_VOICE_INTERACTION">
             <intent-filter>
@@ -124,11 +124,11 @@
             </intent-filter>
             <meta-data android:name="android.voice_interaction" android:resource="@xml/assistant"/>
         </service>
-        <service android:name=".PhoneDiveAssistSessionService" android:exported="false"
+        <service android:name=".NawafAssistSessionService" android:exported="false"
             android:permission="android.permission.BIND_VOICE_INTERACTION"/>
 
         <!-- Opt-in Phone Brain: Notification Listener -->
-        <service android:name=".PhoneDiveNotificationService" android:exported="true"
+        <service android:name=".NawafNotificationService" android:exported="true"
             android:label="@string/notif_service_name"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
@@ -140,15 +140,15 @@
         <receiver android:name=".ReplyActionReceiver" android:exported="false"/>
 
         <!-- Home Screen Widget -->
-        <receiver android:name=".PhoneDiveWidget" android:exported="true" android:label="@string/app_name">
+        <receiver android:name=".NawafWidget" android:exported="true" android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
                 <action android:name="com.manasadigital.nawafai.WIDGET_TAP"/>
             </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_phonedive"/>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_nawaf"/>
         </receiver>
 
-        <!-- PhoneDive uses ONNX Runtime only on the phone. Do not start its Microsoft usage reporting. -->
+        <!-- Nawaf AI uses ONNX Runtime only on the phone. Do not start its Microsoft usage reporting. -->
         <provider android:name="ai.onnxruntime.TelemetryInitializer"
             android:authorities="${applicationId}.onnxruntime_telemetry_initializer"
             tools:node="remove"/>

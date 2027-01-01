@@ -31,7 +31,7 @@ internal class NativeEchoInput private constructor(
         private const val RATE = 16_000
         private const val FORMAT = AudioFormat.ENCODING_PCM_16BIT
         private const val CHANNEL = AudioFormat.CHANNEL_IN_MONO
-        private const val TAG = "PhoneDive"
+        private const val TAG = "NawafAI"
 
         @SuppressLint("MissingPermission")
         fun open(onFailure: (String) -> Unit, onRead: () -> Unit): NativeEchoInput {
@@ -132,7 +132,7 @@ internal class NativeEchoInput private constructor(
                     detach()
                 }
             }
-        }, "PhoneDive-NativeAEC")
+        }, "NawafAI-NativeAEC")
         worker.isDaemon = true
         worker.start()
     }
@@ -148,7 +148,7 @@ internal class NativeEchoInput private constructor(
 }
 
 /**
- * Self-speech echo guard: filters out PhoneDive's own TTS words picked up by the microphone
+ * Self-speech echo guard: filters out Nawaf AI's own TTS words picked up by the microphone
  * while letting real user interruptions ("stop", "wait", "no, the second one") pass immediately.
  */
 object EchoFilter {

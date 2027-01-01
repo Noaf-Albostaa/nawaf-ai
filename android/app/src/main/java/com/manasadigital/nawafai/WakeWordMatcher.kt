@@ -47,10 +47,10 @@ object WakeWordMatcher {
         val w = normalize(wakePhrase)
         if (h.isEmpty() || w.isEmpty()) return false
 
-        // 1. Exact word-boundary phrase containment (e.g. "hey phonedive open youtube").
+        // 1. Exact word-boundary phrase containment (e.g. "hey nawaf ai open youtube").
         if (" $h ".contains(" $w ")) return true
 
-        // 2. Space-collapsed match for compound/multi-word phrases (e.g. "phone dive" vs "phonedive").
+        // 2. Space-collapsed match for compound/multi-word phrases (e.g. "hey nawaf" vs "heynawaf").
         val wCompact = w.replace(" ", "")
         if (wCompact.length >= 5) {
             val hCompact = h.replace(" ", "")

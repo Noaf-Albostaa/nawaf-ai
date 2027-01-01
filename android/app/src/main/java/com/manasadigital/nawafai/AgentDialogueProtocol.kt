@@ -10,7 +10,7 @@ import java.util.UUID
  * Structured JSON protocol for text-based dialogue between two users' AI assistants.
  * Zero phone calls, zero SIM, zero paid server. Speech is rendered locally on each device.
  *
- * Keeps GPLv3 license and PhoneDive / Omar Altamimi attribution intact (see NOTICE.md).
+ * Keeps the GPLv3 license and the legal notices intact (see LEGAL.txt).
  */
 object AgentDialogueProtocol {
 

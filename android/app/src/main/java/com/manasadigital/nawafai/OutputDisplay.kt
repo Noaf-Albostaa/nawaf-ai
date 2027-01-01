@@ -1,7 +1,7 @@
 package com.manasadigital.nawafai
 
 /**
- * Controls how PhoneDive displays assistant answers (Issue #2 items 1 & 4):
+ * Controls how Nawaf AI displays assistant answers (Issue #2 items 1 & 4):
  * - [BUBBLE]: Floating movable speech card (default)
  * - [NOTIFICATION]: System notification only (no floating speech card)
  * - [BOTH]: Both floating speech card and system notification

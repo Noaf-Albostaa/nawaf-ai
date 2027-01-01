@@ -102,7 +102,7 @@ class WakeWord(private val context: Context, private val prefs: Prefs, private v
             runOnMain { startCustomRecognizer() }
         } else {
             customPhrase = ""
-            worker = Thread({ loop() }, "PhoneDive-WakeWord").apply {
+            worker = Thread({ loop() }, "NawafAI-WakeWord").apply {
                 priority = Thread.NORM_PRIORITY
                 start()
             }
@@ -493,7 +493,7 @@ class WakeWord(private val context: Context, private val prefs: Prefs, private v
     }
 
     companion object {
-        private const val TAG = "PhoneDive"
+        private const val TAG = "NawafAI"
         private const val THRESHOLD = 0.35f
         private const val COOLDOWN_MS = 2200L
     }

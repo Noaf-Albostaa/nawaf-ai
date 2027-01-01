@@ -14,7 +14,7 @@
     <string name="action_done">Done</string>
 
     <!-- Hero & Quick Run -->
-    <string name="btn_start_diving">Start Diving</string>
+    <string name="btn_start">Start</string>
     <string name="btn_stop_session">Stop Session</string>
     <string name="btn_enable_controls">Enable Controls</string>
     <string name="hint_quick_command">Ask or run a command…</string>
@@ -334,7 +334,7 @@
     <string name="tile_set_up">Set up</string>
     <string name="tile_active">Active</string>
     <string name="tile_tap_to_talk">Tap to talk</string>
-    <string name="widget_ask_phonedive">Ask Nawaf AI</string>
+    <string name="widget_ask_nawaf">Ask Nawaf AI</string>
     <string name="voice_gemini_failed">Gemini transcription failed. Nawaf AI uses Android speech for now.</string>
     <string name="voice_mic_missing">Microphone permission is missing. Allow microphone in Nawaf AI.</string>
 
@@ -363,7 +363,7 @@
     <string name="skydive_opening">Opening ChatGPT sign-in for Skydive…</string>
     <string name="skydive_signed_in">Connected to Skydive</string>
     <string name="skydive_sign_in_required">Connect your ChatGPT account under Skydive in Settings first.</string>
-    <string name="skydive_note">Connects directly to OpenAI Skydive over WebRTC (same protocol as Mobile Dive). Requires a ChatGPT account with Skydive access (Pro, Business Premium, or Plus trial).</string>
+    <string name="skydive_note">Connects directly to OpenAI Skydive over WebRTC (same ChatGPT WebRTC protocol). Requires a ChatGPT account with Skydive access (Pro, Business Premium, or Plus trial).</string>
     <string name="skydive_status_connecting">Connecting to Skydive…</string>
     <string name="practice_first">Open Calculator and press 8 × 7 then equals</string>
     <string name="practice_next">Now add 4</string>
@@ -447,11 +447,11 @@
     <string name="sheet_use">Use %1$s</string>
     <string name="section_about">About</string>
     <string name="about_title">About Nawaf AI</string>
-    <string name="about_row_sub">Omar Altamimi · omartamimi.com</string>
+    <string name="about_row_sub">Manasa Digital · manasadigital.com</string>
     <string name="about_creator_label">Created by</string>
-    <string name="about_creator_name">Omar Altamimi</string>
-    <string name="about_creator_handle">@omartamimi.ai</string>
-    <string name="about_bio">Free, open-source AI assistant that sees and controls your phone by voice or text — built by Omar Altamimi.</string>
+    <string name="about_creator_name">Nawaf Albostaa</string>
+    <string name="about_creator_handle">@Noaf-Albostaa</string>
+    <string name="about_bio">Free, open-source Arabic-first AI assistant that sees and controls your phone by voice or text — by Manasa Digital.</string>
     <string name="about_version_fmt">Version %1$s</string>
     <string name="about_links_title">Official links</string>
     <string name="about_website">Website</string>
@@ -459,7 +459,7 @@
     <string name="about_github">GitHub (Source Code)</string>
     <string name="about_instagram">Instagram</string>
     <string name="about_license_title">Open-Source License (GNU GPLv3)</string>
-    <string name="about_license_body">Copyright © 2026 Omar Altamimi. Licensed under GNU GPLv3 with Section 7(b) attribution terms. Anyone using, modifying, or redistributing this code or app must credit Omar Altamimi (omartamimi.com), link to github.com/tamtom/Nawaf AI, keep this About screen intact, and share derivative source code under GPLv3.</string>
+    <string name="about_license_body">Free software under the GNU General Public License v3.0. Copyright © 2026 Nawaf Albostaa — Manasa Digital. The full license text and third-party notices are in the LEGAL.txt file shipped with this app.</string>
     <string name="about_view_license">View full license</string>
     <string name="about_back">Back</string>
 
@@ -500,7 +500,7 @@
     <string name="toast_memory_24h_cleared">24-hour memory cleared</string>
 
     <!-- One-time Follow Developer Banner -->
-    <string name="follow_banner_title">Built by Omar Altamimi</string>
-    <string name="follow_banner_desc">Follow @omartamimi.ai on Instagram for Nawaf AI updates and new AI tools.</string>
-    <string name="follow_banner_cta">Follow @omartamimi.ai</string>
+    <string name="follow_banner_title">Developed by Nawaf Albostaa</string>
+    <string name="follow_banner_desc">Follow Nawaf AI updates and new tools on manasadigital.com.</string>
+    <string name="follow_banner_cta">manasadigital.com</string>
 </resources>

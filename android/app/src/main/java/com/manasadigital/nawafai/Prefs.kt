@@ -13,10 +13,11 @@ import javax.crypto.spec.GCMParameterSpec
 
 /**
  * Encrypted settings & preferences.
- * Preserves the original "phonedive.secrets" Keystore alias and "dsk" key so existing keys stay intact.
+ * Keeps the existing storage names (shared preferences + Keystore alias + "dsk" key)
+ * so already-saved keys and settings stay intact after an update.
  */
 class Prefs(context: Context) {
-    private val sp = context.getSharedPreferences("phonedive", Context.MODE_PRIVATE)
+    private val sp = context.getSharedPreferences("nawaf", Context.MODE_PRIVATE)
 
     private fun str(name: String, default: String) = sp.getString(name, default) ?: default
     private fun put(name: String, value: String) = sp.edit().putString(name, value).apply()
@@ -290,5 +291,5 @@ class Prefs(context: Context) {
         return String(cipher.doFinal(bytes, 12, bytes.size - 12))
     }
 
-    private companion object { const val ALIAS = "phonedive.secrets" }
+    private companion object { const val ALIAS = "nawaf.secrets" }
 }

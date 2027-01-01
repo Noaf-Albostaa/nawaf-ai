@@ -58,7 +58,7 @@ data class OpenRouterModelInfo(
     }
 }
 
-/** Three simple speed-vs-accuracy presets for OpenRouter (matching iOS & Mobile Dive). */
+/** Three simple speed-vs-accuracy presets for OpenRouter. */
 enum class OpenRouterPreset(val modelId: String, val backupModelId: String) {
     FASTEST("deepseek/deepseek-v4.1-flash-1214", "google/gemini-2.5-flash"),
     BALANCED("google/gemini-2.5-flash", "openai/gpt-4o-mini"),
@@ -121,8 +121,8 @@ object OpenRouterCatalog {
         val reqBuilder = Request.Builder()
             .url("https://openrouter.ai/api/v1/models")
             .header("Accept", "application/json")
-            .header("HTTP-Referer", "https://github.com/tamtom/phonedive")
-            .header("X-Title", "PhoneDive")
+            .header("HTTP-Referer", "https://github.com/Noaf-Albostaa/nawaf-ai")
+            .header("X-Title", "Nawaf AI")
         if (!apiKey.isNullOrBlank()) reqBuilder.header("Authorization", "Bearer $apiKey")
         Http.cloud.newCall(reqBuilder.build()).execute().use { res ->
             if (!res.isSuccessful) throw PlannerError("OpenRouter models HTTP ${res.code}")
@@ -283,8 +283,8 @@ class OpenRouterPlanner(private val key: String, private val model: String) : Pl
             .url("https://openrouter.ai/api/v1/chat/completions")
             .header("Authorization", "Bearer $key")
             .header("Accept", "text/event-stream")
-            .header("HTTP-Referer", "https://github.com/tamtom/phonedive")
-            .header("X-Title", "PhoneDive")
+            .header("HTTP-Referer", "https://github.com/Noaf-Albostaa/nawaf-ai")
+            .header("X-Title", "Nawaf AI")
             .post(body.toRequestBody(jsonMedia))
             .build()
 

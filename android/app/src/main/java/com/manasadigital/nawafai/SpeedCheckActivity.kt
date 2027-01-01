@@ -30,7 +30,7 @@ import kotlin.math.abs
 import kotlin.math.ceil
 
 /**
- * On-device local control & speed benchmark (inspired by Mobile Dive `SpeedCheck.swift`).
+ * On-device local control & speed benchmark.
  * Touches ONLY its own views, makes zero network/AI calls, and reports real device latency,
  * scroll distance + 800ms post-release drift, carousel drag, bilingual typing accuracy, and frame capture speed.
  */
@@ -53,7 +53,7 @@ class SpeedCheckActivity : Activity() {
         applyLightEdgeToEdge(this)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = DiveSkyDrawable(calm = true)
+            background = NawafSkyDrawable(calm = true)
             setPadding(dp(18f), dp(48f), dp(18f), dp(24f))
         }
         root.setOnApplyWindowInsetsListener { v, insets ->
@@ -64,27 +64,27 @@ class SpeedCheckActivity : Activity() {
         val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         header.addView(TextView(this).apply {
             text = getString(R.string.speedcheck_title)
-            textSize = 21f; setTypeface(typeface, Typeface.BOLD); setTextColor(DivePalette.INK)
+            textSize = 21f; setTypeface(typeface, Typeface.BOLD); setTextColor(NawafPalette.INK)
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         })
         header.addView(TextView(this).apply {
             text = getString(R.string.action_done)
-            textSize = 14f; setTypeface(typeface, Typeface.BOLD); setTextColor(DivePalette.SKY_DEEP)
+            textSize = 14f; setTypeface(typeface, Typeface.BOLD); setTextColor(NawafPalette.SKY_DEEP)
             setPadding(dp(12f), dp(7f), dp(12f), dp(7f))
-            background = diveQuietPill(d)
+            background = nawafQuietPill(d)
             setOnClickListener { finish() }
         })
         root.addView(header)
 
         statusView = TextView(this).apply {
             text = getString(R.string.speedcheck_ready)
-            textSize = 13f; setTextColor(DivePalette.DETAIL)
+            textSize = 13f; setTextColor(NawafPalette.DETAIL)
             setPadding(dp(2f), dp(8f), 0, dp(12f))
         }
         root.addView(statusView)
 
         stage = FrameLayout(this).apply {
-            background = diveCardDrawable(d, 22f)
+            background = nawafCardDrawable(d, 22f)
             applySkyElevation(4f)
         }
         root.addView(stage, LinearLayout.LayoutParams(-1, dp(260f)).apply { bottomMargin = dp(14f) })
@@ -95,21 +95,21 @@ class SpeedCheckActivity : Activity() {
             isAllCaps = false
             setTextColor(Color.WHITE)
             setTypeface(typeface, Typeface.BOLD)
-            background = diveGradientPill(d, DivePalette.SKY_START, DivePalette.SKY_DEEP)
+            background = nawafGradientPill(d, NawafPalette.SKY_START, NawafPalette.SKY_DEEP)
             applySkyElevation(5f, 0x45218DFA)
             setOnClickListener { startBenchmark() }
         }
         copyBtn = Button(this).apply {
             text = getString(R.string.help_copy)
             isAllCaps = false
-            setTextColor(DivePalette.INK)
+            setTextColor(NawafPalette.INK)
             setTypeface(typeface, Typeface.BOLD)
-            background = diveQuietPill(d)
+            background = nawafQuietPill(d)
             setPadding(dp(18f), 0, dp(18f), 0)
             isEnabled = false
             setOnClickListener {
                 getSystemService(ClipboardManager::class.java)
-                    ?.setPrimaryClip(ClipData.newPlainText("PhoneDive Speed Check", reportView.text))
+                    ?.setPrimaryClip(ClipData.newPlainText("Nawaf AI Speed Check", reportView.text))
                 Toast.makeText(this@SpeedCheckActivity, R.string.help_copy, Toast.LENGTH_SHORT).show()
             }
         }
@@ -118,11 +118,11 @@ class SpeedCheckActivity : Activity() {
         root.addView(btnRow, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14f) })
 
         reportView = TextView(this).apply {
-            textSize = 11.5f; typeface = Typeface.MONOSPACE; setTextColor(DivePalette.INK)
+            textSize = 11.5f; typeface = Typeface.MONOSPACE; setTextColor(NawafPalette.INK)
             setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
         }
         val reportScroll = ScrollView(this).apply {
-            background = diveCardDrawable(d, 20f)
+            background = nawafCardDrawable(d, 20f)
             applySkyElevation(3f)
             addView(reportView)
         }
@@ -166,7 +166,7 @@ class SpeedCheckActivity : Activity() {
         runBtn.isEnabled = false
         copyBtn.isEnabled = false
         reportLines.clear()
-        record("PhoneDive ${BuildConfig.VERSION_NAME} · Android API ${android.os.Build.VERSION.SDK_INT} · ${android.os.Build.MODEL}")
+        record("Nawaf AI ${BuildConfig.VERSION_NAME} · Android API ${android.os.Build.VERSION.SDK_INT} · ${android.os.Build.MODEL}")
         scope.launch {
             try {
                 runTaps(svc)
@@ -195,7 +195,7 @@ class SpeedCheckActivity : Activity() {
             isAllCaps = false
             setTextColor(Color.WHITE)
             setTypeface(typeface, Typeface.BOLD)
-            background = diveGradientPill(d, DivePalette.SKY_START, DivePalette.SKY_DEEP)
+            background = nawafGradientPill(d, NawafPalette.SKY_START, NawafPalette.SKY_DEEP)
             setOnClickListener { hits += SystemClock.uptimeMillis() }
         }
         stage.addView(btn, FrameLayout.LayoutParams(dp(200f), dp(64f), Gravity.CENTER))
@@ -237,8 +237,8 @@ class SpeedCheckActivity : Activity() {
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12f), dp(8f), dp(12f), dp(8f)) }
         for (i in 1..220) {
             list.addView(TextView(this).apply {
-                text = "Row $i · PhoneDive speed check"
-                textSize = 15f; setTextColor(DivePalette.INK); setPadding(0, dp(6f), 0, dp(6f))
+                text = "Row $i · Nawaf AI speed check"
+                textSize = 15f; setTextColor(NawafPalette.INK); setPadding(0, dp(6f), 0, dp(6f))
             })
         }
         scroll.addView(list)
@@ -274,7 +274,7 @@ class SpeedCheckActivity : Activity() {
             row.addView(TextView(this).apply {
                 text = "Card $i"
                 textSize = 14f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
-                background = diveGradientPill(d, DivePalette.SKY_START, DivePalette.SKY_DEEP, radiusDp = 14f)
+                background = nawafGradientPill(d, NawafPalette.SKY_START, NawafPalette.SKY_DEEP, radiusDp = 14f)
             }, LinearLayout.LayoutParams(dp(110f), dp(80f)).apply { marginEnd = dp(10f) })
         }
         hScroll.addView(row)
@@ -297,9 +297,9 @@ class SpeedCheckActivity : Activity() {
         stage.removeAllViews()
         val field = EditText(this).apply {
             hint = "Speed check input"
-            setTextColor(DivePalette.INK); setHintTextColor(DivePalette.MUTED); textSize = 15f
+            setTextColor(NawafPalette.INK); setHintTextColor(NawafPalette.MUTED); textSize = 15f
             setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
-            background = diveFieldDrawable(d, 14f)
+            background = nawafFieldDrawable(d, 14f)
         }
         stage.addView(field, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
         field.requestFocus()

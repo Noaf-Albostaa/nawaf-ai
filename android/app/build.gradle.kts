@@ -21,8 +21,8 @@ android {
         versionName = "1.6.2"
         // Modern 64-bit Android phones only — cuts duplicated 32-bit WebRTC + ONNX Runtime binaries.
         ndk { abiFilters += listOf("arm64-v8a") }
-        buildConfigField("String", "SEED_GEMINI_KEY", "\"${localStr("phonedive.gemini.key")}\"")
-        buildConfigField("String", "SEED_DEEPSEEK_KEY", "\"${localStr("phonedive.deepseek.key")}\"")
+        buildConfigField("String", "SEED_GEMINI_KEY", "\"${localStr("nawaf.gemini.key").ifBlank { localStr("phonedive.gemini.key") }}\"")
+        buildConfigField("String", "SEED_DEEPSEEK_KEY", "\"${localStr("nawaf.deepseek.key").ifBlank { localStr("phonedive.deepseek.key") }}\"")
     }
     // Compress native libraries and DEX so direct APK download stays small (~22-28 MB).
     packaging {

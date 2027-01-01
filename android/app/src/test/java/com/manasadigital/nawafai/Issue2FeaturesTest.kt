@@ -44,18 +44,18 @@ class Issue2FeaturesTest {
         assertFalse(WakeWordMatcher.isCustom("hey, jarvis!"))
         assertEquals("Hey Jarvis", WakeWordMatcher.effectivePhrase(""))
 
-        assertTrue(WakeWordMatcher.isCustom("Hey PhoneDive"))
+        assertTrue(WakeWordMatcher.isCustom("Hey Nawaf AI"))
         assertTrue(WakeWordMatcher.isCustom("يا عمر"))
         assertEquals("يا عمر", WakeWordMatcher.effectivePhrase("  يا عمر  "))
     }
 
     @Test
     fun matchesEnglishCustomWakeWordsIncludingCompoundSpacing() {
-        assertTrue(WakeWordMatcher.matches("hey phonedive open youtube", "Hey PhoneDive"))
-        assertTrue(WakeWordMatcher.matches("Hey, phone dive!", "Hey PhoneDive"))
+        assertTrue(WakeWordMatcher.matches("hey nawaf ai open youtube", "Hey Nawaf AI"))
+        assertTrue(WakeWordMatcher.matches("Hey, nawaf ai!", "Hey Nawaf AI"))
         assertTrue(WakeWordMatcher.matches("computer what time is it", "Computer"))
         assertTrue(WakeWordMatcher.matches("ok computar", "Computer")) // 1-edit ASR tolerance
-        assertFalse(WakeWordMatcher.matches("open youtube please", "Hey PhoneDive"))
+        assertFalse(WakeWordMatcher.matches("open youtube please", "Hey Nawaf AI"))
         assertFalse(WakeWordMatcher.matches("hello world", "Computer"))
     }
 

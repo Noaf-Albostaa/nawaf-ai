@@ -83,7 +83,7 @@ class CallActivity : Activity() {
         root.addView(TextView(this).apply {
             text = "مكالمة صوتية مباشرة"
             textSize = 14f
-            setTextColor(DivePalette.MUTED)
+            setTextColor(NawafPalette.MUTED)
             typeface = NawafType.body(this@CallActivity, bold = false)
             gravity = Gravity.CENTER
         })
@@ -91,7 +91,7 @@ class CallActivity : Activity() {
         root.addView(TextView(this).apply {
             text = "noaf.ai"
             textSize = 36f
-            setTextColor(DivePalette.INK)
+            setTextColor(NawafPalette.INK)
             typeface = NawafType.heading(this@CallActivity, extraBold = true)
             gravity = Gravity.CENTER
             setPadding(0, dp(8f), 0, dp(4f))
@@ -100,7 +100,7 @@ class CallActivity : Activity() {
         timerText = TextView(this).apply {
             text = "00:00"
             textSize = 18f
-            setTextColor(DivePalette.INK)
+            setTextColor(NawafPalette.INK)
             typeface = NawafType.heading(this@CallActivity, extraBold = false)
             gravity = Gravity.CENTER
         }
@@ -113,8 +113,8 @@ class CallActivity : Activity() {
         pulseOrb = View(this).apply {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(DivePalette.SOFT_PINK)
-                setStroke(dp(3f), DivePalette.MANASA_RED)
+                setColor(NawafPalette.SOFT_PINK)
+                setStroke(dp(3f), NawafPalette.MANASA_RED)
             }
         }
         root.addView(pulseOrb, LinearLayout.LayoutParams(dp(168f), dp(168f)))
@@ -122,7 +122,7 @@ class CallActivity : Activity() {
         stateText = TextView(this).apply {
             text = "جاري الاتصال…"
             textSize = 16f
-            setTextColor(DivePalette.MUTED)
+            setTextColor(NawafPalette.MUTED)
             typeface = NawafType.body(this@CallActivity, bold = false)
             gravity = Gravity.CENTER
             setPadding(0, dp(24f), 0, 0)
@@ -152,9 +152,9 @@ class CallActivity : Activity() {
             muteBtn.text = if (muted) "إلغاء الكتم" else "كتم الصوت"
             muteBtn.background = GradientDrawable().apply {
                 cornerRadius = dp(999f).toFloat()
-                setColor(if (muted) DivePalette.INK else DivePalette.SOFT_PINK)
+                setColor(if (muted) NawafPalette.INK else NawafPalette.SOFT_PINK)
             }
-            muteBtn.setTextColor(if (muted) Color.WHITE else DivePalette.INK)
+            muteBtn.setTextColor(if (muted) Color.WHITE else NawafPalette.INK)
         }
         speakerBtn = roundControl("مكبر الصوت") {
             speakerOn = !speakerOn
@@ -164,10 +164,10 @@ class CallActivity : Activity() {
             speakerBtn.text = if (speakerOn) "مكبر الصوت" else "سماعة الأذن"
             speakerBtn.background = GradientDrawable().apply {
                 cornerRadius = dp(999f).toFloat()
-                setColor(if (speakerOn) DivePalette.SOFT_PINK else Color.WHITE)
-                setStroke(dp(1f), DivePalette.HAIRLINE)
+                setColor(if (speakerOn) NawafPalette.SOFT_PINK else Color.WHITE)
+                setStroke(dp(1f), NawafPalette.HAIRLINE)
             }
-            speakerBtn.setTextColor(DivePalette.INK)
+            speakerBtn.setTextColor(NawafPalette.INK)
         }
         controls.addView(muteBtn, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8f) })
         controls.addView(speakerBtn, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(8f) })
@@ -182,7 +182,7 @@ class CallActivity : Activity() {
             isAllCaps = false
             background = GradientDrawable().apply {
                 cornerRadius = dp(999f).toFloat()
-                setColor(DivePalette.MANASA_RED)
+                setColor(NawafPalette.MANASA_RED)
             }
             setPadding(0, dp(16f), 0, dp(16f))
             setOnClickListener { endCall() }
@@ -205,11 +205,11 @@ class CallActivity : Activity() {
                 text = label
                 textSize = 13f
                 isAllCaps = false
-                setTextColor(if (active) Color.WHITE else DivePalette.INK)
+                setTextColor(if (active) Color.WHITE else NawafPalette.INK)
                 typeface = NawafType.heading(this@CallActivity, extraBold = active)
                 background = GradientDrawable().apply {
                     cornerRadius = dp(999f).toFloat()
-                    setColor(if (active) DivePalette.INK else DivePalette.SOFT_PINK)
+                    setColor(if (active) NawafPalette.INK else NawafPalette.SOFT_PINK)
                 }
                 setPadding(dp(10f), dp(10f), dp(10f), dp(10f))
                 setOnClickListener {
@@ -231,12 +231,12 @@ class CallActivity : Activity() {
     private fun roundControl(label: String, onClick: () -> Unit) = Button(this).apply {
         text = label
         textSize = 14f
-        setTextColor(DivePalette.INK)
+        setTextColor(NawafPalette.INK)
         typeface = NawafType.heading(this@CallActivity, extraBold = false)
         isAllCaps = false
         background = GradientDrawable().apply {
             cornerRadius = dp(999f).toFloat()
-            setColor(DivePalette.SOFT_PINK)
+            setColor(NawafPalette.SOFT_PINK)
         }
         setPadding(dp(12f), dp(14f), dp(12f), dp(14f))
         setOnClickListener { onClick() }
