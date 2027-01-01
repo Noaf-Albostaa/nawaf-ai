@@ -48,8 +48,8 @@ jobs:
           RC=$?
           cat gradle.log
           if [ $RC -ne 0 ]; then
-            ERR=$(grep -E "e: |ERROR:|FAILURE:|What went wrong:|Could not|Execution failed" gradle.log | head -n 20 | tr '\n' ' ')
-            echo "::error::Gradle failed ($RC): ${ERR:0:1200}"
+            ERR=$(grep -E "e: |ERROR:|FAILURE:|What went wrong:|Could not|Execution failed|FAILED|AssertionError|expected:|but was:" gradle.log | head -n 25 | tr '\n' ' ')
+            echo "::error::Gradle failed ($RC): ${ERR:0:1400}"
             exit $RC
           fi
 
