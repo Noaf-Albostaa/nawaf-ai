@@ -66,7 +66,8 @@ object MemorySafetyGuard {
     fun isSafeToPersistAsMemory(text: String): Boolean {
         val clean = text.trim()
         if (clean.isEmpty()) return false
-        if (secretKeywords.containsMatchIn(clean)) return false
+        val norm = LocalIntentModel.normalizeArabic(clean)
+        if (secretKeywords.containsMatchIn(clean) || secretKeywords.containsMatchIn(norm)) return false
         if (apiKeyLike.containsMatchIn(clean)) return false
         if (cardLike.containsMatchIn(clean)) return false
         return true
