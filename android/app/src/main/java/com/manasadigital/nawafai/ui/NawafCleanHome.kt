@@ -170,6 +170,7 @@ fun NawafCleanRoot() {
                 prefs = prefs,
                 store = store,
                 orchestrator = orchestrator,
+                tick = tick,
                 onOpenSettings = { screen = CleanScreen.SETTINGS },
                 onOpenProviders = { screen = CleanScreen.PROVIDERS },
                 onOpenMemory = { screen = CleanScreen.MEMORY },
@@ -192,7 +193,7 @@ fun NawafCleanRoot() {
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 18.dp),
             ) {
-                ProvidersScreen(onBack = { screen = CleanScreen.HOME })
+                ProvidersScreen(onBack = { tick++; screen = CleanScreen.HOME })
             }
             CleanScreen.MEMORY -> CleanMemoryScreen(
                 store = store,
@@ -210,6 +211,7 @@ private fun CleanHomeScreen(
     prefs: Prefs,
     store: PersistentChatMemoryStore,
     orchestrator: AssistantOrchestrator,
+    tick: Int,
     onOpenSettings: () -> Unit,
     onOpenProviders: () -> Unit,
     onOpenMemory: () -> Unit,
@@ -266,10 +268,17 @@ private fun CleanHomeScreen(
         label = "orbScale",
     )
 
-    val activeModelName = remember {
-        runCatching { Assistants.currentName(prefs) }.getOrDefault("Gemini")
+    var activeModelName by remember {
+        mutableStateOf(runCatching { Assistants.currentName(prefs) }.getOrDefault("Gemini"))
     }
-    val hasKey = runCatching { prefs.hasActiveCredentials }.getOrDefault(false)
+    var hasKey by remember {
+        mutableStateOf(runCatching { prefs.hasActiveCredentials }.getOrDefault(false))
+    }
+
+    LaunchedEffect(tick) {
+        activeModelName = runCatching { Assistants.currentName(prefs) }.getOrDefault(prefs.provider)
+        hasKey = runCatching { prefs.hasActiveCredentials }.getOrDefault(false)
+    }
 
     Column(
         modifier = Modifier

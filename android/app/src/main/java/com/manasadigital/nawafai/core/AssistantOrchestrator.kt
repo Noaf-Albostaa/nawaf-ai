@@ -69,7 +69,7 @@ class OpenAiCompatibleChatTransport(
 
     private fun endpointFor(providerId: String): String? = when (providerId) {
         "openrouter" -> "https://openrouter.ai/api/v1/chat/completions"
-        "deepseek" -> "https://api.deepseek.com/v1/chat/completions"
+        "deepseek" -> "https://api.deepseek.com/chat/completions"
         "meta_muse_spark" -> "https://api.meta.ai/v1/chat/completions"
         else -> null
     }

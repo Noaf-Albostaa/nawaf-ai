@@ -225,9 +225,10 @@ class GeminiFlashPlanner(private val key: String, private val model: String) : P
                 .put("thinkingConfig", thinkingCfg))
             .toString()
 
-        val url = "https://generativelanguage.googleapis.com/v1beta/models/$model:streamGenerateContent?alt=sse&key=$key"
+        val url = "https://generativelanguage.googleapis.com/v1beta/models/$model:streamGenerateContent?alt=sse"
         val req = Request.Builder()
             .url(url)
+            .header("x-goog-api-key", key)
             .header("Accept", "text/event-stream")
             .post(body.toRequestBody(JSON_MEDIA))
             .build()
