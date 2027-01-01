@@ -155,7 +155,8 @@ class Prefs(context: Context) {
 
     // ---- Natural Voice Output (TTS) & Output Display ----
     // "off" (quiet, text card only) | "gemini_tts" (free Gemini neural Arabic+English) | "system" (Android / Sherpa-ONNX engine)
-    var ttsMode: String get() = str("tts_mode", if (bool("speak_replies", false)) "system" else "off"); set(v) {
+    // Default "system" so Arabic voice works out-of-the-box with zero extra downloads or API keys.
+    var ttsMode: String get() = str("tts_mode", "system"); set(v) {
         put("tts_mode", v)
         put("speak_replies", v != "off")
     }

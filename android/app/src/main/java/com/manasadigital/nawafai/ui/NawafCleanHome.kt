@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.Settings
+import android.speech.tts.TextToSpeech
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -595,8 +596,14 @@ private fun CleanSettingsScreen(
     val ctx = LocalContext.current
     var teacher by remember { mutableStateOf(NawafProfileStore.teacherMode(ctx)) }
     var shield by remember { mutableStateOf(NawafProfileStore.privacyShield(ctx)) }
+    var speakReplies by remember { mutableStateOf(prefs.ttsMode != "off") }
     var heyNawaf by remember { mutableStateOf(prefs.micMode == "wake" && prefs.customWakeWord.contains("نواف")) }
     var confirmWipe by remember { mutableStateOf(false) }
+
+    var testTts by remember { mutableStateOf<TextToSpeech?>(null) }
+    DisposableEffect(Unit) {
+        onDispose { runCatching { testTts?.stop(); testTts?.shutdown() } }
+    }
 
     if (confirmWipe) {
         AlertDialog(
@@ -663,6 +670,42 @@ private fun CleanSettingsScreen(
         Spacer(Modifier.height(12.dp))
         Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFDECEC)), modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
+                CleanToggle("نطق الردود بالصوت (تلقائي)", speakReplies) { enabled ->
+                    speakReplies = enabled
+                    prefs.ttsMode = if (enabled) "system" else "off"
+                }
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    Button(
+                        onClick = {
+                            runCatching {
+                                testTts?.shutdown()
+                                testTts = TextToSpeech(ctx) { status ->
+                                    if (status == TextToSpeech.SUCCESS) {
+                                        testTts?.language = java.util.Locale("ar")
+                                        testTts?.speak(
+                                            "أهلاً بك، أنا نواف إي آي وجاهز لمساعدتك",
+                                            TextToSpeech.QUEUE_FLUSH,
+                                            null,
+                                            "nawaf_voice_test",
+                                        )
+                                    }
+                                }
+                            }.onFailure {
+                                Toast.makeText(ctx, "تعذّر تشغيل الصوت على هذا الجهاز", Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(999.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE31E24), contentColor = Color.White),
+                    ) { Text("جرّب الصوت", fontFamily = CairoFont, color = Color.White) }
+                    OutlinedButton(
+                        onClick = { runCatching { ctx.startActivity(Intent("com.android.settings.TTS_SETTINGS")) } },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(999.dp),
+                    ) { Text("تغيير الصوت", fontFamily = CairoFont, color = Color(0xFF111111)) }
+                }
+                Spacer(Modifier.height(8.dp))
                 CleanToggle("نداء «هاي نواف» (بالخلفية)", heyNawaf) { enabled ->
                     heyNawaf = enabled
                     if (enabled) {
