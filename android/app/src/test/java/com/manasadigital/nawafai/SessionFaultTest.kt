@@ -11,28 +11,28 @@ class SessionFaultTest {
             "ChatGPT",
             "The ChatGPT user has reached their Subscription Sharing usage limit.",
         )
-        assertEquals("PD-65", usage.label)
+        assertEquals("NW-65", usage.label)
         assertEquals(SessionFault.Fix.SWITCH_ASSISTANT, usage.fix)
         assertEquals("ChatGPT", usage.provider)
 
         val account = SessionFault.classify("Skydive", "HTTP 403 account declined")
-        assertEquals("PD-60", account.label)
+        assertEquals("NW-60", account.label)
         assertEquals(SessionFault.Fix.SWITCH_ASSISTANT, account.fix)
 
         val share = SessionFault.classify("Skydive", "screen sharing failed")
-        assertEquals("PD-61", share.label)
+        assertEquals("NW-61", share.label)
         assertEquals(SessionFault.Fix.RETRY, share.fix)
 
         val mic = SessionFault.classify("Gemini Live", "Microphone permission denied")
-        assertEquals("PD-62", mic.label)
+        assertEquals("NW-62", mic.label)
         assertEquals(SessionFault.Fix.TYPE_ONLY, mic.fix)
 
         val controls = SessionFault.classify("ChatGPT", "Accessibility controls lost")
-        assertEquals("PD-63", controls.label)
+        assertEquals("NW-63", controls.label)
         assertEquals(SessionFault.Fix.CHECK_CONTROLS, controls.fix)
 
         val net = SessionFault.classify("OpenRouter", "HTTP 503 upstream timeout")
-        assertEquals("PD-64", net.label)
+        assertEquals("NW-64", net.label)
         assertEquals(SessionFault.Fix.RETRY, net.fix)
     }
 
